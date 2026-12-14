@@ -1,0 +1,74 @@
+---
+title: Unity Auto Reload
+sub: Open-source tool
+role: Author
+color: '#2c3e8f'
+dark: '#1d2a66'
+panel: code
+code: |-
+  if (GUILayout.Button("Refresh Now"))
+  {
+      AssetDatabase.Refresh(
+          UnityAutoReload.ForceUpdate
+              ? ImportAssetOptions.ForceUpdate
+              : ImportAssetOptions.Default);
+      UnityAutoReload.ResetMonitoring();
+  }
+bandCode: |-
+  UnityAutoReload.cs
+
+  if (GUILayout.Button("Refresh Now"))
+  {
+      AssetDatabase.Refresh(UnityAutoReload.ForceUpdate
+          ? ImportAssetOptions.ForceUpdate
+          : ImportAssetOptions.Default);
+      UnityAutoReload.ResetMonitoring();
+  }
+tag: Tool — Unity Editor package
+link: { label: 'Source on GitHub ↗', url: 'https://github.com/EgoraWyn/unity-auto-reload' }
+order: 2
+featured: true
+kicker: Project 02 · Unity Editor package
+summary: On Linux, Unity kept missing changes I made to scripts and CSV files outside the editor. I wrote an open-source package that watches the project’s Assets folder and refreshes Unity when files change.
+bandMedia: code
+facts:
+  - { label: Role, value: Author }
+  - { label: Stack, value: 'C# · Unity Editor API' }
+  - { label: Source, value: 'GitHub ↗', href: 'https://github.com/EgoraWyn/unity-auto-reload' }
+work:
+  section: main
+  no: '02'
+  role: Author, open source
+  notable: Refreshes Unity when files change outside the editor
+  thumbCode: |-
+    if (GUILayout.Button(
+      "Refresh Now"))
+    {
+     AssetDatabase.Refresh(
+---
+
+<Section label="01 — Mechanism" title="How it works" id="how">
+The package listens for changes under `Assets`. If the operating system misses an event, an optional polling mode checks for changes at intervals. Users can limit the scope to scripts or to selected extensions such as `.csv`.
+
+<Fragment slot="figure">
+  <Flow steps={[
+    '1 · File saved outside Unity',
+    '2 · Watcher sees change under Assets/',
+    '3 · AssetDatabase.Refresh()',
+    '4 · Scripts recompile, domain reloads',
+    '5 · Monitoring resumes with its record intact',
+  ]} />
+</Fragment>
+</Section>
+
+<Section label="02 — Bug" title="The refresh that erased itself" id="story">
+A tool that triggers script recompiles is itself a script. When a refresh recompiled code, Unity reloaded the editor domain — and that could interrupt the code that records which edits had already been seen. The watcher would come back without its record and treat old changes as new.
+
+<Fragment slot="figure"><Todo as="box">[How you detected it, what state now survives the reload and where it lives, commit link]</Todo></Fragment>
+</Section>
+
+<Section label="03 — Use" title="Using it" id="use">
+Install from the Git URL in the [repository](https://github.com/EgoraWyn/unity-auto-reload), then use the window to toggle polling, force-update imports or refresh manually.
+
+<Fragment slot="figure"><Todo as="box">[Screenshot of the editor window]</Todo></Fragment>
+</Section>

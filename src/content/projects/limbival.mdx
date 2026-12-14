@@ -1,0 +1,78 @@
+---
+title: Limbival
+sub: Unity · Team of six
+role: Sole programmer
+color: '#b8302a'
+dark: '#8a2023'
+img: ../../assets/img/lim2.jpg
+wide: ../../assets/img/lim1.jpg
+panel: cutout
+tag: Currently — Limbival
+link: { label: 'Free demo on Steam ↗', url: 'https://store.steampowered.com/app/2780750/' }
+order: 1
+featured: true
+kicker: Project 01 · First-person arena game
+summary: A hand-drawn first-person arena game. I was the only programmer on a team of six, and we released a free demo on Steam.
+bandMedia: video
+facts:
+  - { label: Role, value: Sole programmer }
+  - { label: Team, value: 'Six — art, design, audio' }
+  - { label: Stack, value: 'Unity 6 · C# · Steamworks' }
+  - { label: Status, value: 'Free demo on Steam ↗', href: 'https://store.steampowered.com/app/2780750/' }
+  - { label: Dates, value: '[add]', todo: true }
+work:
+  section: main
+  no: '01'
+  role: Sole programmer, team of six
+  notable: Staggered enemy AI, CSV content tools, 135+ tests
+---
+import { Picture } from 'astro:assets';
+import lim2 from '../../assets/img/lim2.jpg';
+import lim4 from '../../assets/img/lim4.jpg';
+
+<Section label="01 — Scope" title="What I built">
+As the only programmer, everything that ran was my responsibility: combat, enemy AI, the drag-and-drop inventory, localization into 15 languages, the Steam integration, and the tools the rest of the team used to add content without waiting for me.
+
+<Fragment slot="figure">
+  <div class="grid2">
+    <Picture src={lim2} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Limbival combat from the demo build" />
+    <Picture src={lim4} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The Limbival shop from the demo build" />
+  </div>
+  <figcaption>Combat and the shop from the demo build.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Performance" title="Enemy AI across frames" id="perf">
+Later waves put dozens of enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. I split the horde into groups and updated one group per frame — which fixed the spikes and introduced a timer bug that made every enemy slower.
+
+<Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">Spreading enemy AI across frames fixed the stutter. It also slowed every enemy down. →</Callout>
+
+<Fragment slot="figure"><Todo as="box">[Profiler capture — before / after, with ms and enemy count]</Todo></Fragment>
+</Section>
+
+<Section label="03 — Tools" title="Spreadsheet item tools" id="csv">
+Item effects originally lived in individual Unity assets, so balancing meant opening them one by one. I built a CSV import workflow: designers edit every item side by side in a spreadsheet, and an in-editor damage meter lets them compare the results in play.
+
+<Fragment slot="figure"><Todo as="box">[Screenshot — the item sheet next to the in-editor damage meter]</Todo></Fragment>
+</Section>
+
+<Section label="04 — Tests" title="135+ automated tests" id="tests">
+Most guard the parts that broke more than once: item data imports, inventory moves, and enemy timers.
+
+<Fragment slot="figure"><Todo as="box">[Test Runner screenshot + the test that caught a real regression]</Todo></Fragment>
+</Section>
+
+<Section label="05 — Feel" title="Combat feel" id="feel">
+Hand-drawn attack animations are synchronized with the attack phases in code, and hits briefly pause the animation so impacts land with weight.
+
+<Fragment slot="figure">
+  <Trailer />
+  <Todo as="caption">[Swap for a short loop of one hit with hit-stop]</Todo>
+</Fragment>
+</Section>
+
+<Section label="06 — Process" title="Working with AI" id="ai">
+I used Claude Code for much of the implementation. My job was to describe the expected behaviour first, review what came back, and check it with tests, playtests and the profiler.
+
+<Fragment slot="figure"><Todo as="box">[One bug the AI-written code shipped with, and how you caught it]</Todo></Fragment>
+</Section>

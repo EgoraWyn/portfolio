@@ -1,0 +1,44 @@
+---
+title: Spreading enemy AI across frames fixed the stutter. It also slowed every enemy down.
+kicker: Limbival · Performance
+summary: Profiling a crowded arena, staggering updates, and the timer bug it caused. Includes a simulation you can play with.
+stand: With dozens of enemies on screen, Limbival dropped frames. Updating only part of the horde each frame fixed it — and quietly made their attack timers run slower.
+interactive: true
+accent: true
+order: 1
+project: limbival
+---
+
+<StaggerSim />
+
+<Prose>
+
+## The stutter
+
+Later waves fill the arena. Unity Profiler showed the frame time climbing with the enemy count, and the cost sat in enemy AI: every enemy was deciding what to do on every frame.
+
+<Todo as="p">[Add: a profiler screenshot of the spike, with the frame time before.]</Todo>
+
+## Staggering the updates
+
+Enemies don’t need to rethink every 16 milliseconds. I split them into groups and updated one group per frame. With four groups, each frame does a quarter of the AI work. Set the slider above to a large horde and switch between 1 and 4 groups to see the per-frame load change.
+
+## The bug it introduced
+
+Attack cooldowns were counted inside the AI update:
+
+<Code marked={'timer <b>+=</b> Time.<i>deltaTime</i>;   <em>// time since the last *frame*</em>'} />
+
+Once an enemy only updated every fourth frame, it still only added one frame’s worth of time — so its timer advanced at a quarter of the real speed. Enemies attacked less often, and nothing crashed, so it was easy to miss. Turn the timer fix off in the simulation and watch the rings fill more slowly as you add groups.
+
+## The fix
+
+<Code marked={'float now = Time.<b>time</b>;\ntimer <b>+=</b> now - lastTick;      <em>// time since *this enemy* last updated</em>\nlastTick = now;'} />
+
+Each enemy now advances its timers by the real time since its own last update. Attack speed is back to normal, and the per-frame cost stays at a quarter.
+
+<Todo as="p">[Add: the test that now guards this — e.g. “an enemy in group 4 attacks after the same real time as one in group 1”.]</Todo>
+
+</Prose>
+
+<p class="note-flag">Draft note — numbers marked as illustrative should be replaced with measurements from the Limbival project before publishing.</p>
