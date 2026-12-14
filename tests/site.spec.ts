@@ -128,7 +128,7 @@ test('production build hides placeholders but keeps the draft flag', async ({ pa
 
 test('head has SEO and social tags', async ({ page }) => {
   await page.goto('/projects/limbival/');
-  await expect(page).toHaveTitle('Limbival — Ege Mert');
+  await expect(page).toHaveTitle('Limbival — Egora');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/projects\/limbival\/$/);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /\/og\.png$/);
   await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image');

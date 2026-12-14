@@ -48,7 +48,7 @@ jobs:
             --accept 200,206,403,429,999
             --max-retries 2
             --root-dir ${{ github.workspace }}/dist
-            --exclude 'egemert\.pages\.dev'
+            --exclude 'personal-website\..*workers\.dev'
             --exclude 'static\.cloudflareinsights\.com'
             './dist/**/*.html'
           fail: true

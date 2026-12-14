@@ -16,7 +16,7 @@ const links: [string, string, string?][] = [
 ];
 ---
 <header class="site-head">
-  <a class="name" href="/">Ege Mert</a>
+  <a class="name" href="/">Egora</a>
   <nav aria-label="Main">
     {links.map(([href, label, key]) => (
       <a href={href} class:list={{ on: key && key === current }} aria-current={key && key === current ? 'page' : undefined}>{label}</a>

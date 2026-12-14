@@ -28,7 +28,7 @@ h1 i{display:block;font-style:italic;color:#ffd9d3}
 img{position:absolute;right:24px;bottom:-30px;height:480px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
 </style></head><body>
 <div class="k">Portfolio</div>
-<h1>Ege Mert<i>Game programmer</i></h1>
+<h1>Egora<i>Game programmer</i></h1>
 <img src="data:image/png;base64,${viktor}" alt="">
 </body></html>`;
 

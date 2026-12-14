@@ -1,6 +1,6 @@
-export const SITE_NAME = 'Ege Mert';
+export const SITE_NAME = 'Egora';
 export const DEFAULT_DESCRIPTION =
-  'Ege Mert — game programmer. I build the systems, and the tools behind them.';
+  'Egora — game programmer. I build the systems, and the tools behind them.';
 export const EMAIL = 'egemert0959@gmail.com';
 export const CV_EN = '/cv/Ege-Mert-CV-EN.pdf';
 export const CV_TR = '/cv/Ege-Mert-CV-TR.pdf';
