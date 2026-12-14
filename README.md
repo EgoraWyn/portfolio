@@ -96,3 +96,23 @@ Create `src/content/notes/<slug>.mdx` with `title`, `kicker`, `summary`, `order`
 2. Pages project → **Custom domains → Set up a custom domain**, enter it and confirm the DNS record Cloudflare proposes.
 3. Change `SITE_URL` to the new origin and redeploy so canonical/OG/sitemap URLs follow.
 4. Optionally add a redirect rule from `*.pages.dev` to the custom domain.
+
+## Deploy: Cloudflare Workers Builds (current setup)
+
+The site deploys as **Workers Static Assets**. There is no Worker script; `wrangler.jsonc` points at `dist/`.
+
+To set it up in the Cloudflare dashboard:
+
+1. Go to **Workers & Pages → Create → Import a repository** and pick this repo.
+2. Use these settings:
+   - Project name: `personal-website`. It must match `name` in `wrangler.jsonc`.
+   - Build command: `npm run build`
+   - Deploy command: `npx wrangler deploy`
+   - Preview command: `npx wrangler versions upload`, or the dashboard default
+3. Under build variables, set `SITE_URL` to the live URL, for example `https://personal-website.<account>.workers.dev`. This keeps canonical URLs, Open Graph tags and the sitemap correct.
+
+Check a deploy locally without uploading anything:
+
+```sh
+npm run build && npx wrangler deploy --dry-run
+```
