@@ -1,0 +1,164 @@
+---
+/**
+ * Interactive illustration for the staggered-enemy-AI note.
+ * Counts AI updates per frame and shows how a per-frame deltaTime under-counts
+ * time for enemies that only update every Nth frame.
+ */
+---
+<div class="sim rv" data-sim>
+  <canvas width="1880" height="1000" aria-label="Simulation: a grid of enemies with attack cooldown rings, and a bar chart of AI updates per frame" role="img"></canvas>
+  <div class="ctl">
+    <div>
+      <label for="sim-n">Enemies <output data-out="n">60</output></label>
+      <input id="sim-n" type="range" min="8" max="120" value="60" />
+    </div>
+    <div>
+      <span class="lab" id="sim-groups-l">Update groups</span>
+      <div class="seg" data-seg="groups" role="group" aria-labelledby="sim-groups-l">
+        <button type="button" data-g="1" aria-pressed="false">1</button>
+        <button type="button" data-g="2" aria-pressed="false">2</button>
+        <button type="button" data-g="4" aria-pressed="true" class="on">4</button>
+        <button type="button" data-g="8" aria-pressed="false">8</button>
+      </div>
+    </div>
+    <div>
+      <span class="lab" id="sim-speed-l">Speed</span>
+      <div class="seg" data-seg="speed" role="group" aria-labelledby="sim-speed-l">
+        <button type="button" data-s="1" aria-pressed="true" class="on">1×</button>
+        <button type="button" data-s="0.15" aria-pressed="false">Slow</button>
+      </div>
+    </div>
+    <button type="button" class="tog" data-fix aria-pressed="false"><span>Timer fix</span><span class="sw"></span></button>
+    <div class="code-line bad" data-line>timer += Time.deltaTime;</div>
+    <div class="stats" aria-live="polite">
+      <div><span class="mono">Updates / frame</span><b data-out="upd">15</b></div>
+      <div><span class="mono">Attack speed</span><b data-out="atk" class="bad">25%</b></div>
+    </div>
+  </div>
+  <span class="simcap mono">Simulation for illustration — counts updates, not measured frame times. Each dot is an enemy; the ring is its attack cooldown.</span>
+</div>
+
+<style>
+  .sim{margin:56px 0 0;background:var(--bg2);border:1px solid var(--rule);display:grid;grid-template-columns:1fr 360px}
+  .sim canvas{width:100%;display:block;background:#171715}
+  .ctl{padding:28px;border-left:1px solid var(--rule);display:flex;flex-direction:column;gap:24px}
+  .ctl label,.ctl .lab{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+  .ctl output{font-family:var(--mono);color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--amber);margin-top:8px}
+  .seg{display:flex;margin-top:8px;border:1px solid var(--rule)}
+  .seg button{flex:1;padding:8px 0;font:13px var(--mono);color:var(--mute);transition:background .2s,color .2s}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .tog{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:1px solid var(--rule);font-size:15px;transition:border-color .2s,background .2s}
+  .tog .sw{width:40px;height:22px;border-radius:11px;background:var(--faint);position:relative;transition:background .2s}
+  .tog .sw::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .25s var(--ease)}
+  .tog.on{border-color:var(--amber);background:rgba(224,164,58,.08)}
+  .tog.on .sw{background:var(--amber)}
+  .tog.on .sw::after{transform:translateX(18px)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--rule);padding-top:20px}
+  .stats b{display:block;font:400 30px/1.1 var(--serif);margin-top:4px}
+  .stats .bad{color:var(--red)}
+  .code-line{font:13px var(--mono);padding:12px 14px;background:#141412;color:var(--soft)}
+  .code-line.bad{color:var(--red)}
+  .simcap{grid-column:1/3;padding:14px 20px;border-top:1px solid var(--rule)}
+  @media (max-width:960px){
+    .sim{grid-template-columns:1fr}
+    .ctl{border-left:0;border-top:1px solid var(--rule)}
+    .simcap{grid-column:1}
+  }
+</style>
+
+<script>
+  type Enemy = { group: number; timer: number; last: number; flash: number; lit: number };
+
+  function mount(root: HTMLElement) {
+    const cv = root.querySelector('canvas')!;
+    const cx = cv.getContext('2d')!;
+    const W = cv.width, H = cv.height;
+    const nInput = root.querySelector<HTMLInputElement>('input[type=range]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const groups = root.querySelector<HTMLElement>('[data-seg="groups"]')!;
+    const speed = root.querySelector<HTMLElement>('[data-seg="speed"]')!;
+    const fix = root.querySelector<HTMLButtonElement>('[data-fix]')!;
+    const line = root.querySelector<HTMLElement>('[data-line]')!;
+
+    const st = { n: 60, g: 4, fix: false, speed: 1 };
+    const COOLDOWN = 1.6, FPS = 60, DT = 1 / FPS;
+    let enemies: Enemy[] = [], frame = 0, simTime = 0, acc = 0, last = performance.now();
+    const hist: number[] = [];
+
+    const build = () => {
+      enemies = Array.from({ length: st.n }, (_, i) => ({ group: i % st.g, timer: Math.random() * COOLDOWN, last: simTime, flash: 0, lit: 0 }));
+    };
+    build();
+
+    function step() {
+      frame++; simTime += DT; let upd = 0;
+      for (const e of enemies) {
+        if (frame % st.g === e.group) {
+          upd++; e.lit = 1;
+          const dt = st.fix ? simTime - e.last : DT; e.last = simTime;
+          e.timer += dt; if (e.timer >= COOLDOWN) { e.timer -= COOLDOWN; e.flash = 1; }
+        }
+      }
+      hist.push(upd); if (hist.length > 90) hist.shift();
+    }
+
+    function draw() {
+      cx.fillStyle = '#171715'; cx.fillRect(0, 0, W, H);
+      const cols = Math.ceil(Math.sqrt(st.n * 1.9)), rows = Math.ceil(st.n / cols);
+      const areaH = H * 0.66, cell = Math.min((W - 120) / cols, (areaH - 60) / rows), r = cell * 0.3;
+      const ox = (W - cols * cell) / 2 + cell / 2, oy = 50 + cell / 2;
+      enemies.forEach((e, k) => {
+        const x = ox + (k % cols) * cell, y = oy + Math.floor(k / cols) * cell;
+        cx.beginPath(); cx.arc(x, y, r, 0, Math.PI * 2); cx.fillStyle = e.flash > 0 ? `rgba(232,70,58,${0.35 + e.flash * 0.65})` : '#2b2a27'; cx.fill();
+        cx.lineWidth = r * 0.28; cx.strokeStyle = '#3a3935'; cx.beginPath(); cx.arc(x, y, r * 1.35, 0, Math.PI * 2); cx.stroke();
+        cx.strokeStyle = st.fix ? '#e0a43a' : '#c9893a'; cx.beginPath(); cx.arc(x, y, r * 1.35, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (e.timer / COOLDOWN)); cx.stroke();
+        if (e.lit > 0) { cx.fillStyle = `rgba(236,233,226,${e.lit * 0.9})`; cx.beginPath(); cx.arc(x, y, r * 0.35, 0, Math.PI * 2); cx.fill(); }
+        e.lit = Math.max(0, e.lit - (0.12 / st.speed) * 0.6); e.flash = Math.max(0, e.flash - 0.05);
+      });
+      // per-frame updates chart
+      const cy = H * 0.72, ch = H * 0.22, bw = (W - 160) / 90, max = 120;
+      cx.fillStyle = '#8d8a83'; cx.font = '24px "IBM Plex Mono", monospace'; cx.fillText('AI UPDATES PER FRAME', 80, cy - 14);
+      cx.strokeStyle = '#3a3935'; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(80, cy + ch); cx.lineTo(W - 80, cy + ch); cx.stroke();
+      const budget = 40; const by = cy + ch - (budget / max) * ch;
+      cx.setLineDash([10, 10]); cx.strokeStyle = '#e8463a88'; cx.beginPath(); cx.moveTo(80, by); cx.lineTo(W - 80, by); cx.stroke(); cx.setLineDash([]);
+      cx.fillStyle = '#e8463a'; cx.fillText('illustrative budget', W - 340, by - 10);
+      hist.forEach((v, i) => { const h = (v / max) * ch; cx.fillStyle = v > budget ? '#e8463a' : '#e0a43a'; cx.fillRect(80 + i * bw, cy + ch - h, bw - 3, h); });
+    }
+
+    let visible = true;
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(cv);
+    function loop(t: number) {
+      acc += Math.min(0.1, (t - last) / 1000) * st.speed; last = t;
+      if (visible) { while (acc >= DT) { step(); acc -= DT; } draw(); } else acc = 0;
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    function ui() {
+      out('n').textContent = String(st.n);
+      out('upd').textContent = String(Math.ceil(st.n / st.g));
+      const atk = st.fix ? 100 : Math.round(100 / st.g);
+      const a = out('atk'); a.textContent = atk + '%'; a.className = atk < 100 ? 'bad' : '';
+      line.textContent = st.fix ? 'timer += now - lastTick;' : 'timer += Time.deltaTime;';
+      line.className = 'code-line' + (st.fix ? '' : ' bad');
+      fix.classList.toggle('on', st.fix); fix.setAttribute('aria-pressed', String(st.fix));
+    }
+    const select = (seg: HTMLElement, b: HTMLElement) =>
+      [...seg.children].forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
+
+    nInput.addEventListener('input', () => { st.n = +nInput.value; build(); ui(); });
+    groups.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+      st.g = +b.dataset.g!; select(groups, b); build(); ui();
+    });
+    speed.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+      st.speed = +b.dataset.s!; select(speed, b);
+    });
+    fix.addEventListener('click', () => { st.fix = !st.fix; enemies.forEach((e) => (e.last = simTime)); ui(); });
+    ui();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-sim]').forEach(mount);
+</script>

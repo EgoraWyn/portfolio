@@ -1,0 +1,17 @@
+---
+import { highlight } from '../lib/highlight';
+
+/**
+ * Code block. Pass `code` (raw C#, auto-highlighted) or `marked`
+ * (pre-marked HTML using <i>/<b>/<em> like the prototype, for prose snippets).
+ */
+interface Props {
+  code?: string;
+  marked?: string;
+  class?: string;
+  style?: string;
+}
+const { code, marked, class: cls, style } = Astro.props;
+const html = marked ?? (code ? highlight(code) : '');
+---
+<pre class={cls} style={style} set:html={html} />

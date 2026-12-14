@@ -1,0 +1,19 @@
+---
+/**
+ * Placeholder for content that still has to be written or captured.
+ * Renders ONLY in `astro dev`; production builds output nothing.
+ *   as="box"     dashed 16:9 placeholder (figure slot)
+ *   as="p"       italic paragraph
+ *   as="caption" figcaption
+ *   as="span"    inline (default)
+ */
+interface Props {
+  as?: 'box' | 'p' | 'caption' | 'span';
+}
+const { as = 'span' } = Astro.props;
+const show = import.meta.env.DEV;
+---
+{show && as === 'box' && <div class="ph" data-todo><slot /></div>}
+{show && as === 'p' && <p class="todo" data-todo><slot /></p>}
+{show && as === 'caption' && <figcaption data-todo><slot /></figcaption>}
+{show && as === 'span' && <span class="todo" data-todo><slot /></span>}

@@ -1,0 +1,16 @@
+---
+import { getImage } from 'astro:assets';
+import poster from '../assets/img/lim1.jpg';
+
+/** Muted, looping Limbival trailer (compressed, silent). */
+interface Props {
+  class?: string;
+  label?: string;
+}
+const { class: cls, label = 'Limbival gameplay trailer' } = Astro.props;
+const posterImg = await getImage({ src: poster, width: 1280, format: 'webp' });
+---
+<video class={cls} muted loop autoplay playsinline preload="metadata" poster={posterImg.src} aria-label={label || undefined}>
+  <source src="/media/limbival.webm" type="video/webm" />
+  <source src="/media/limbival.mp4" type="video/mp4" />
+</video>

@@ -1,0 +1,25 @@
+---
+import { CV_EN } from '../lib/site';
+
+interface Props {
+  current?: 'work' | 'notes' | 'about';
+  /** Landing uses mailto:, inner pages jump to the About contact block (as in the prototype). */
+  contactHref?: string;
+}
+const { current, contactHref = '/about/#contact' } = Astro.props;
+const links: [string, string, string?][] = [
+  ['/work/', 'Work', 'work'],
+  ['/notes/', 'Notes', 'notes'],
+  ['/about/', 'About', 'about'],
+  [CV_EN, 'CV'],
+  [contactHref, 'Contact'],
+];
+---
+<header class="site-head">
+  <a class="name" href="/">Ege Mert</a>
+  <nav aria-label="Main">
+    {links.map(([href, label, key]) => (
+      <a href={href} class:list={{ on: key && key === current }} aria-current={key && key === current ? 'page' : undefined}>{label}</a>
+    ))}
+  </nav>
+</header>

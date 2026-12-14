@@ -1,0 +1,40 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getProjects, projectHref, type Project } from '../lib/content';
+
+const all = await getProjects();
+const main = all.filter((p) => p.data.work.section === 'main');
+const protos = all.filter((p) => p.data.work.section === 'prototypes');
+/** Rows link unless the project has neither a page nor an external URL. */
+const rowHref = (p: Project) => (p.data.external && !p.data.href ? undefined : projectHref(p));
+---
+<BaseLayout title="Work" description="Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new." current="work">
+  <section class="page-title rv"><h1>Work</h1><p>Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new.</p></section>
+  {[main, protos].map((rows, k) => (
+    <>
+      {k === 1 && <h2 class="work-sub mono rv">Prototypes</h2>}
+      <section class="index rv">
+        {k === 0 && <div class="head mono"><span>No.</span><span></span><span>Project</span><span>Role</span><span>Notable work</span><span class="r">Link</span></div>}
+        {rows.map((p) => {
+          const href = rowHref(p);
+          const Tag = href ? 'a' : 'div';
+          return (
+            <Tag class="row" href={href}>
+              <span class="n mono">{p.data.work.no}</span>
+              {p.data.work.thumbCode ? (
+                <div class="code" aria-hidden="true">{p.data.work.thumbCode}</div>
+              ) : p.data.wide ? (
+                <Picture class="thumb" src={p.data.wide} formats={['avif', 'webp']} widths={[120, 240]} sizes="120px" alt="" style={`object-position:${p.data.pos}`} />
+              ) : <span />}
+              <span class="t">{p.data.title}</span>
+              <span>{p.data.work.role}</span>
+              <span class="meta">{p.data.work.notable}</span>
+              <span class="go mono">{p.data.work.go}</span>
+            </Tag>
+          );
+        })}
+      </section>
+    </>
+  ))}
+</BaseLayout>

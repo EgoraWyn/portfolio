@@ -1,0 +1,21 @@
+---
+/** Step list that highlights one step at a time (static under reduced motion). */
+interface Props {
+  steps: string[];
+}
+const { steps } = Astro.props;
+---
+<div class="flow" data-flow role="list">
+  {steps.map((s) => <div role="listitem">{s}</div>)}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flow]').forEach((flow) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const steps = [...flow.children];
+    let k = 0;
+    setInterval(() => {
+      steps.forEach((d, i) => d.classList.toggle('on', i === k));
+      k = (k + 1) % steps.length;
+    }, 900);
+  });
+</script>

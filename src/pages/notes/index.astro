@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getNotes, noteHref } from '../../lib/content';
+
+const notes = await getNotes();
+---
+<BaseLayout title="Notes" description="How things were built, what broke, and what I changed my mind about." current="notes">
+  <section class="page-title rv"><h1>Notes</h1><p>How things were built, what broke, and what I changed my mind about.</p></section>
+  <section class="list rv">
+    {notes.map((n) => {
+      const href = noteHref(n);
+      const Tag = href ? 'a' : 'div';
+      return (
+        <Tag class:list={['item', { soon: n.data.soon }]} href={href ?? undefined}>
+          <span class="mono" style={n.data.accent ? 'color:var(--amber)' : undefined}>{n.data.kicker}</span>
+          <div><h2>{n.data.title}</h2><p>{n.data.summary}</p></div>
+          <span class="go mono">{n.data.soon ? 'Soon' : 'Read →'}</span>
+        </Tag>
+      );
+    })}
+  </section>
+</BaseLayout>

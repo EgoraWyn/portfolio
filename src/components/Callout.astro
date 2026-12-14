@@ -1,0 +1,8 @@
+---
+interface Props {
+  href: string;
+  kicker: string;
+}
+const { href, kicker } = Astro.props;
+---
+<a class="callout" href={href}><span class="mono">{kicker}</span><b><slot /></b></a>

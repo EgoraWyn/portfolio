@@ -1,0 +1,30 @@
+---
+/**
+ * Two-column project section: label | text | figure.
+ * Put the figure in `<Fragment slot="figure">…</Fragment>`.
+ * If the figure renders empty (e.g. only a <Todo> in production) the text spans full width;
+ * if both text and figure are empty, the section is omitted.
+ */
+interface Props {
+  label: string;
+  title: string;
+  id?: string;
+}
+const { label, title, id } = Astro.props;
+
+const isEmpty = (html: string) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/<\/?p>/g, '').trim() === '';
+const body = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+const figure = Astro.slots.has('figure') ? await Astro.slots.render('figure') : '';
+const hasBody = !isEmpty(body);
+const hasFigure = !isEmpty(figure);
+---
+{(hasBody || hasFigure) && (
+  <section class:list={['sec', 'rv', { 'text-only': !hasFigure }]} id={id}>
+    <span class="lbl">{label}</span>
+    <div class="txt">
+      <h2>{title}</h2>
+      <Fragment set:html={body} />
+    </div>
+    {hasFigure && <figure class="fig"><Fragment set:html={figure} /></figure>}
+  </section>
+)}

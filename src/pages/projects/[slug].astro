@@ -1,0 +1,60 @@
+---
+import { Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Trailer from '../../components/Trailer.astro';
+import Code from '../../components/Code.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getProjects, nextProject, type Project } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getProjects();
+  return all.filter((p) => !p.data.external).map((project) => ({ params: { slug: project.id }, props: { project, all } }));
+}
+
+interface Props {
+  project: Project;
+  all: Project[];
+}
+const { project, all } = Astro.props;
+const d = project.data;
+const { Content } = await render(project);
+const next = nextProject(all, project);
+const facts = d.facts.filter((f) => !f.todo || import.meta.env.DEV);
+---
+<BaseLayout title={d.title} description={d.summary} current="work" type="article">
+  <section class="band" style={`--c:${d.color}`}>
+    <div>
+      {d.kicker && <span class="k">{d.kicker}</span>}
+      <h1>{d.title}</h1>
+      <p>{d.summary}</p>
+      {facts.length > 0 && (
+        <dl>
+          {facts.map((f) => (
+            <>
+              <dt>{f.label}</dt>
+              {f.todo ? <dd class="todo" data-todo>{f.value}</dd> : <dd>{f.href ? <a href={f.href}>{f.value}</a> : f.value}</dd>}
+            </>
+          ))}
+        </dl>
+      )}
+    </div>
+    <div class="media">
+      {d.bandMedia === 'video' && <Trailer />}
+      {d.bandMedia === 'code' && <Code code={d.bandCode ?? d.code} style={`background:${d.dark}`} />}
+      {d.bandMedia === 'image' && d.wide && (
+        <Picture src={d.wide} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1100px) 100vw, 62vw" alt={d.wideAlt} loading="eager" fetchpriority="high" />
+      )}
+    </div>
+  </section>
+
+  <div class="secs" style={`--c:${d.color}`}>
+    <Content components={mdxComponents} />
+  </div>
+
+  {next ? (
+    <a class="nextp" href={`/projects/${next.id}/`}><span class="mono">Next project</span><b>{next.data.title} →</b></a>
+  ) : (
+    <a class="nextp" href="/"><span class="mono">Back to</span><b>Home →</b></a>
+  )}
+</BaseLayout>

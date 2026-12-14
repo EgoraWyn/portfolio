@@ -1,0 +1,32 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { mdxComponents } from '../../components/mdx';
+import { getNotes, hasPage, type Note } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = (await getNotes()).filter(hasPage);
+  return notes.map((note) => ({ params: { slug: note.id }, props: { note } }));
+}
+
+interface Props {
+  note: Note;
+}
+const { note } = Astro.props;
+const d = note.data;
+const { Content } = await render(note);
+const project = d.project ? await getEntry(d.project) : undefined;
+---
+<BaseLayout title={d.title} description={d.stand ?? d.summary} current="notes" type="article">
+  <header class="article rv">
+    <div class="kicker mono"><span class="acc">{d.kicker}</span>{d.interactive && <span>Interactive</span>}</div>
+    <h1>{d.title}</h1>
+    {d.stand && <p class="stand">{d.stand}</p>}
+  </header>
+  <div class="wrap note-body">
+    <Content components={mdxComponents} />
+  </div>
+  {project && (
+    <a class="nextp" href={project.data.external ? (project.data.href ?? '/work/') : `/projects/${project.id}/`}><span class="mono">Project</span><b>{project.data.title} →</b></a>
+  )}
+</BaseLayout>
