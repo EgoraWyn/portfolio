@@ -9,9 +9,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -47,6 +47,7 @@ jobs:
             --scheme https --scheme http
             --accept 200,206,403,429,999
             --max-retries 2
+            --root-dir ${{ github.workspace }}/dist
             --exclude 'egemert\.pages\.dev'
             --exclude 'static\.cloudflareinsights\.com'
             './dist/**/*.html'
