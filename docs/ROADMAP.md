@@ -1,6 +1,6 @@
 # Portfolio roadmap
 
-Status as of 14 December 2026. The portfolio is polished and published first. Everything below comes later, in roughly this order. Each item is small, works on its own, and should get a short write-up on the Notes page when it ships.
+Status as of 17 December 2026: the portfolio is live at https://egoradev.com (Astro on Cloudflare Workers). The launch items and the domain are done, except Web Analytics and Email Routing. Everything below comes later, in roughly this order. Each item is small, works on its own, and should get a short write-up on the Notes page when it ships.
 
 ## Now: launch the portfolio
 

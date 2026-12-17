@@ -1,6 +1,6 @@
 # Egora — portfolio
 
-Personal portfolio site: a split-screen landing page with a project rail, project case-study pages, and notes (including an interactive simulation). Built as a static site and deployed to Cloudflare Pages.
+Personal portfolio site: a split-screen landing page with a project rail, project case-study pages, and notes (including an interactive simulation). Built as a static site and deployed to Cloudflare Workers at https://egoradev.com.
 
 ## Stack
 
@@ -39,7 +39,7 @@ src/
 public/
   media/                   compressed, silent trailer (webm + mp4)
   cv/                      CV PDFs (EN / TR)
-  _headers                 Cloudflare Pages cache headers
+  _headers                 cache headers (served by Workers Static Assets)
 docs/ROADMAP.md
 ```
 
@@ -74,45 +74,27 @@ Text in Markdown.
 
 Create `src/content/notes/<slug>.mdx` with `title`, `kicker`, `summary`, `order` (and optionally `stand`, `interactive`, `project`). Notes without `href` get a page at `/notes/<slug>/`; wrap long-form text in `<Prose>…</Prose>`. To list a note that points at a project section instead, set `href: /projects/limbival/#csv` and leave the body empty.
 
-## Deploying on Cloudflare Pages
+## Deploy
 
-1. Push the repo to GitHub.
-2. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, pick the repo.
-3. Build settings:
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. Environment variables (Production and Preview):
-   - `NODE_VERSION` = `26`
-   - `SITE_URL` = `https://<project>.pages.dev` (canonical URLs, Open Graph, sitemap, robots.txt). Defaults to `https://egoradev.com`.
-   - `PUBLIC_CF_BEACON_TOKEN` = token from **Analytics & Logs → Web Analytics → Add a site** (optional; the beacon is only included when set).
-5. Save and deploy. Every push to `main` deploys production; other branches get preview URLs.
+Live at **https://egoradev.com**. The site deploys through **Cloudflare Workers Builds** as **Workers Static Assets**. There is no Worker script: `wrangler.jsonc` (Worker `personal-website`) serves `dist/`, and `dist/404.html` handles unknown paths.
 
-`public/_headers` gives `/_astro/*` (fingerprinted) a one-year immutable cache and `/media/*` a one-year cache — give a replaced trailer a new file name.
+- **Production:** every push to `main` builds (`npm run build`) and deploys (`npx wrangler deploy`).
+- **Previews:** every other branch gets a preview URL on `*-personal-website.egoradev.workers.dev`, shown in the Cloudflare dashboard and in the build status on the commit.
+- **`SITE_URL`** defaults to `https://egoradev.com` in `astro.config.mjs`. Canonical URLs, Open Graph tags, the sitemap and `robots.txt` use it. Override it with a build variable only if the domain changes.
+- **`PUBLIC_CF_BEACON_TOKEN`** (optional build variable): Cloudflare Web Analytics token. The beacon is only included when it's set.
+- **Domain:**
+  - `egoradev.com` is registered at Cloudflare Registrar and attached as a Worker **Custom Domain**.
+  - `www.egoradev.com` is a proxied `A 192.0.2.0` placeholder record plus a 301 Redirect Rule to the root.
+  - **Always Use HTTPS** is on.
 
-### Custom domain later
-
-1. Buy or transfer the domain (Cloudflare Registrar keeps DNS in the same account).
-2. Pages project → **Custom domains → Set up a custom domain**, enter it and confirm the DNS record Cloudflare proposes.
-3. Change `SITE_URL` to the new origin and redeploy so canonical/OG/sitemap URLs follow.
-4. Optionally add a redirect rule from `*.pages.dev` to the custom domain.
-
-## Deploy: Cloudflare Workers Builds (current setup)
-
-The site deploys as **Workers Static Assets**. There is no Worker script; `wrangler.jsonc` points at `dist/`.
-
-To set it up in the Cloudflare dashboard:
-
-1. Go to **Workers & Pages → Create → Import a repository** and pick this repo.
-2. Use these settings:
-   - Project name: `personal-website`. It must match `name` in `wrangler.jsonc`.
-   - Build command: `npm run build`
-   - Deploy command: `npx wrangler deploy`
-   - Preview command: `npx wrangler versions upload`, or the dashboard default
-3. Under build variables, set `SITE_URL` to the live URL, for example `https://personal-website.<account>.workers.dev`. This keeps canonical URLs, Open Graph tags and the sitemap correct.
+`public/_headers` gives `/_astro/*` (fingerprinted) a one-year immutable cache and `/media/*` a one-year cache. A replaced trailer therefore needs a new file name.
 
 Check a deploy locally without uploading anything:
 
 ```sh
 npm run build && npx wrangler deploy --dry-run
 ```
+
+## Working on the repo
+
+Read [`AGENTS.md`](AGENTS.md) first. It has the hard rules (privacy, branding, commits), design and content context, and the checks to run before calling something done. Future plans are in [`docs/ROADMAP.md`](docs/ROADMAP.md).
