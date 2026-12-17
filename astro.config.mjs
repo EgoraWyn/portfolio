@@ -4,7 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 // Canonical origin. Set SITE_URL in the Cloudflare Pages build env once a custom domain exists.
-const site = process.env.SITE_URL || 'https://personal-website.workers.dev';
+const site = process.env.SITE_URL || 'https://egoradev.com';
 
 export default defineConfig({
   site,

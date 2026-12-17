@@ -84,7 +84,7 @@ Create `src/content/notes/<slug>.mdx` with `title`, `kicker`, `summary`, `order`
    - Build output directory: `dist`
 4. Environment variables (Production and Preview):
    - `NODE_VERSION` = `26`
-   - `SITE_URL` = `https://<project>.pages.dev` (canonical URLs, Open Graph, sitemap, robots.txt). Defaults to `https://personal-website.workers.dev` (placeholder — set the real URL).
+   - `SITE_URL` = `https://<project>.pages.dev` (canonical URLs, Open Graph, sitemap, robots.txt). Defaults to `https://egoradev.com`.
    - `PUBLIC_CF_BEACON_TOKEN` = token from **Analytics & Logs → Web Analytics → Add a site** (optional; the beacon is only included when set).
 5. Save and deploy. Every push to `main` deploys production; other branches get preview URLs.
 
