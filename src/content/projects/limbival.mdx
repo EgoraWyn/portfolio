@@ -24,14 +24,14 @@ work:
   section: main
   no: '01'
   role: Sole programmer, team of six
-  notable: Staggered enemy AI, CSV content tools, 135+ tests
+  notable: Designer tools, Steam leaderboards and cloud saves, 236 test cases
 ---
 import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';
 import lim4 from '../../assets/img/lim4.jpg';
 
 <Section label="01 — Scope" title="What I built">
-As the only programmer, everything that ran was my responsibility: combat, enemy AI, the drag-and-drop inventory, localization into 15 languages, the Steam integration, and the tools the rest of the team used to add content without waiting for me.
+As the only programmer, everything that runs is my responsibility: combat and the limb and mastery systems, enemy AI, the drag-and-drop inventory, controller support, localization into 15 languages, Steam leaderboards and cloud saves, and the tools the rest of the team uses to add and balance content without waiting for me.
 
 <Fragment slot="figure">
   <div class="grid2">
@@ -42,27 +42,45 @@ As the only programmer, everything that ran was my responsibility: combat, enemy
 </Fragment>
 </Section>
 
-<Section label="02 — Performance" title="Enemy AI across frames" id="perf">
-Later waves put 50+ enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. I split the horde into groups and updated one group per frame — which fixed the spikes and introduced a timer bug that made every enemy slower.
+<Section label="02 — Tools" title="Tools for the designers" id="csv">
+Most of the game's numbers are balanced by our designer, and every sound is placed by our audio designer, through tools I built for them:
+
+- **CSV tables.** Passive items, mastery tasks, rarity multipliers and shop weights live in spreadsheets (67 item rows and 82 mastery tasks right now). The game parses them at load time, and validators in the editor catch what neither side can see alone — for example a mastery task that waits for a stat no reward ever grants.
+- **Wave Balance Table.** An editor window with eight tabs that previews every wave through the game's own roll and split code, so the designer sees ticket budgets, gold and enemy mixes before playing. Edits go straight back to the assets, with Undo.
+- **Limb Balance Table.** Every limb side by side, with estimated sustained DPS at each mastery tier, durability, price and drop rarity. It sorts by any column and exports to CSV.
+- **Limb Audio window.** The audio designer assigns FMOD events per limb attack step, enemy family and game moment. Everything goes into one asset, so audio work never touches gameplay assets.
+- **Damage meter and debug menu.** In play, the meter splits damage by limb, mastery power and passive item and keeps the previous fight next to the current one for comparison. A debug menu with nine tabs, and a separate playtest build profile, let the team jump to any wave, limb or scene.
+
+The designer's balance passes come back as data merges, not code changes.
+
+<Fragment slot="figure"><Todo as="box">[Screenshots — Wave Balance Table (Waves tab) and the damage meter during a fight]</Todo></Fragment>
+</Section>
+
+<Section label="03 — Performance" title="Enemy AI and the frame rate" id="perf">
+Later waves put 50+ enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. The fix moved every enemy off its own `Update` into one central registry that ticks them all from a single loop, and added an optional per-enemy update interval with a random offset, so enemies don't all think on the same frame.
+
+The interval introduced a timer bug: enemies that skipped frames still advanced their attack timers by one frame's worth of time, so they all got slower. Timers now advance by the real time since each enemy's last tick.
 
 <Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">Spreading enemy AI across frames fixed the stutter. It also slowed every enemy down. →</Callout>
 
 <Fragment slot="figure"><Todo as="box">[Profiler capture — before / after, with ms and enemy count]</Todo></Fragment>
 </Section>
 
-<Section label="03 — Tools" title="Spreadsheet item tools" id="csv">
-Item effects originally lived in individual Unity assets, so balancing meant opening them one by one. I built a CSV import workflow: designers edit every item side by side in a spreadsheet, and an in-editor damage meter lets them compare the results in play.
+<Section label="04 — Steam" title="Leaderboards and cloud saves" id="steam">
+The demo has Steam leaderboards (friends, a monthly global board and a personal best) and cloud saves. Saves are written atomically with a last-known-good backup, and a run interrupted mid-wave restarts from that wave. When the local and cloud copies disagree, the higher revision wins; if that can't decide, the later write wins and the other copy is kept next to it, so nothing is silently lost.
 
-<Fragment slot="figure"><Todo as="box">[Screenshot — the item sheet next to the in-editor damage meter]</Todo></Fragment>
+On a gamepad, aim assist slows the camera near targets and only runs when the last input came from the pad. Rumble goes through Steam Input, and DualSense adaptive triggers are driven directly.
+
+<Fragment slot="figure"><Todo as="box">[Screenshot — the in-game leaderboard screen]</Todo></Fragment>
 </Section>
 
-<Section label="04 — Tests" title="135+ automated tests" id="tests">
-Most guard the parts that broke more than once: item data imports, inventory moves, and enemy timers.
+<Section label="05 — Tests" title="236 test cases" id="tests">
+The tests run in Play Mode through a custom runner (`Limbival > Tests > Runner`), grouped into eight suites: mastery, durability, saves, localization, achievements, leaderboards, meta items and the run-end screen. Each runs from the editor window or from the command line in batch mode, and writes its results to JSON. The localization suite checks that placeholders match English, that fonts cover every language's characters, and that number formats follow each language.
 
-<Fragment slot="figure"><Todo as="box">[Test Runner screenshot + the test that caught a real regression]</Todo></Fragment>
+<Fragment slot="figure"><Todo as="box">[Runner window after a full run, with the pass count]</Todo></Fragment>
 </Section>
 
-<Section label="05 — Feel" title="Combat feel" id="feel">
+<Section label="06 — Feel" title="Combat feel" id="feel">
 Hand-drawn attack animations are synchronized with the attack phases in code, and hits briefly pause the animation so impacts land with weight.
 
 <Fragment slot="figure">
@@ -71,8 +89,8 @@ Hand-drawn attack animations are synchronized with the attack phases in code, an
 </Fragment>
 </Section>
 
-<Section label="06 — Process" title="Working with AI" id="ai">
-I used Claude Code for much of the implementation. My job was to describe the expected behaviour first, review what came back, and check it with tests, playtests and the profiler.
+<Section label="07 — Process" title="Working with AI" id="ai">
+I used AI coding agents (Claude Code, Codex) for much of the implementation. My job was to describe the expected behaviour first, review what came back, and check it with tests, playtests and the profiler.
 
 <Fragment slot="figure"><Todo as="box">[One bug the AI-written code shipped with, and how you caught it]</Todo></Fragment>
 </Section>
