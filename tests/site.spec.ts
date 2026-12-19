@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/'];
+const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/'];
 
 /** Collect console errors and uncaught exceptions for a page. */
 function trackErrors(page: Page) {
@@ -18,11 +18,11 @@ test('landing renders headline, tiles and the first project scene', async ({ pag
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
 });
 
-test('hovering the second tile swaps the right-hand panel', async ({ page }) => {
+test('hovering another tile swaps the right-hand panel', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   const before = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
-  await page.locator('#rail .tile').nth(1).hover();
+  await page.locator('#rail .tile').nth(2).hover();
   await expect(page.locator('.scene.on .ttl')).toHaveText('Unity Auto Reload');
   await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://github.com/EgoraWyn/unity-auto-reload');
   await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/unity-auto-reload/');
@@ -137,8 +137,8 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(2).focus();
+  await page.locator('#rail .tile').nth(4).focus();
   await expect(page.locator('.scene.on .ttl')).toHaveText('Send Help');
-  const outline = await page.locator('#rail .tile').nth(2).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(4).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });
