@@ -1,0 +1,74 @@
+---
+title: Do You Even Love Me
+sub: GMTK Jam 2026 · Godot
+role: Solo
+color: '#9c3d78'
+dark: '#6e2954'
+img: ../../assets/img/kiss-tile.jpg
+wide: ../../assets/img/kiss.jpg
+wideAlt: Two low-poly characters in a purple lobby, one wearing a traffic cone
+pos: 50% 30%
+panel: shot
+tag: Jam game — browser multiplayer
+link: { label: 'Play in the browser ↗', url: 'https://egora.itch.io/do-you-even-love-me' }
+order: 4
+featured: true
+kicker: Project 04 · Browser multiplayer jam game
+summary: A two-player 3D platformer for GMTK Game Jam 2026 that runs in the browser. Players join each other peer-to-peer with a room code, and there's no server of my own.
+bandMedia: image
+facts:
+  - { label: Role, value: 'Solo (code with Codex)' }
+  - { label: Jam, value: 'GMTK Game Jam 2026' }
+  - { label: Stack, value: 'Godot 4 · GDScript · WebRTC' }
+  - { label: Platform, value: Browser }
+  - { label: Play, value: 'itch.io ↗', href: 'https://egora.itch.io/do-you-even-love-me' }
+work:
+  section: main
+  no: '04'
+  role: Solo
+  notable: Peer-to-peer WebRTC multiplayer in the browser
+---
+import { Picture } from 'astro:assets';
+import sketch from '../../assets/img/kiss-sketch.jpg';
+
+<Section label="01 — Network" title="Multiplayer without a server" id="network">
+The game uses Godot's high-level multiplayer over a WebRTC peer. Signalling — how two browsers find each other — goes through public WebTorrent trackers via the Tube add-on, with STUN and TURN servers for players behind strict networks. The host shares a room code, and nothing runs on a server I pay for.
+
+The connection skeleton came from a Godot co-op tutorial. On top of it I wrote the join, cancel and retry flow: a slow tracker gets a few attempts within a short window, and signal handlers are connected once and cleaned up, so a player can retry a failed join without restarting the game.
+
+<Fragment slot="figure">
+  <Code code={`tube_client.context = TUBE_CONTEXT
+# Give signaling more time/retries so a slow tracker relay still lands
+# inside the window, without making a failed join hang for 25 seconds.
+tube_client.peer_signaling_timeout = 5.0
+tube_client.peer_signaling_max_attempts = 3`} />
+  <figcaption>network.gd: retry settings for joining through a tracker.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Authority" title="Who owns what" id="authority">
+Each player simulates their own character, and a `MultiplayerSynchronizer` replicates position, animation state, appearance and progress. The host runs the rest as a state machine — lobby, countdown, playing, success, failure — and owns the timer, the stars and the level changes. Clients can only ask; the host checks who is asking and in which phase.
+
+The web build is single-threaded, so it needs no special cross-origin headers on itch.io. Small browser fixes: Ctrl+W is blocked while the game has focus, Shift stands in for Ctrl, and Tab opens the menu because Esc releases the mouse.
+
+<Fragment slot="figure">
+  <Code code={`@rpc("any_peer", "call_remote", "reliable")
+func _request_return_to_lobby() -> void:
+	if not _is_host() or phase != Phase.SUCCEEDED:
+		return
+	var requesting_peer_id := multiplayer.get_remote_sender_id()
+	if requesting_peer_id not in participant_peer_ids:
+		return`} />
+  <figcaption>game_flow.gd: a client request the host validates before acting.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Jam" title="Made in 46 hours" id="jam">
+I modelled and animated the characters in Blender, and the code was written with Codex. The character controller has coyote time, an air dive and slope sliding that keeps momentum. For a jam game it also has seven headless validation scripts for the game flow, levels and character customisation.
+
+<Fragment slot="figure">
+  <Picture src={sketch} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A red ink sketch of two round heads about to kiss" />
+  <figcaption>The itch.io cover sketch.</figcaption>
+  <Todo as="caption">[Jam theme, and a cleaner in-game screenshot]</Todo>
+</Fragment>
+</Section>
