@@ -18,7 +18,7 @@ summary: Our first-year final project. A disaster chases the last train, and you
 bandMedia: image
 facts:
   - { label: Role, value: Developer }
-  - { label: Team, value: '[roles]', todo: true }
+  - { label: Team, value: 'Four — two artists, a designer, me' }
   - { label: Dates, value: 'Oct 2024 – Jan 2025' }
   - { label: Platform, value: Windows }
   - { label: Stack, value: 'Unity 2022 · C# · DOTween' }
@@ -34,6 +34,8 @@ import shot from '../../assets/img/train.jpg';
 
 <Section label="01 — Economy" title="Wood, coal and a full train" id="economy">
 The train moves on its own. You buy wagons from the market — collectors for wood and scrap, a converter that turns wood into coal, storage and sleeping cars — and assign people to work them. Coal burns from the best grade down, and the grade sets the engine's power. When storage is full the train slows down; if the disaster behind it catches up, the run is over.
+
+We were four: Incuboo and kothe24 drew it, Mehmet Ali Atik designed it, and I programmed it.
 
 Every resource change goes through one manager. It adds only what fits in storage, and it raises an event once when the train goes over or back under capacity, which the train listens to for the slowdown.
 

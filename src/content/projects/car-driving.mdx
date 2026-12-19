@@ -1,7 +1,7 @@
 ---
 title: Car Driving Project
 sub: Co-op horde · Burst + Mirror
-role: Programmer
+role: Solo
 color: '#c7862a'
 dark: '#94621c'
 img: ../../assets/img/horde.jpg
@@ -16,7 +16,7 @@ kicker: Project 02 · Four-player co-op prototype
 summary: A four-player online co-op game where cargo robots escape across a planet in an open jeep while a huge horde chases them. We dropped it as a game, but the horde and network code are the most technical work I have.
 bandMedia: image
 facts:
-  - { label: Role, value: Programmer }
+  - { label: Role, value: Solo }
   - { label: Dates, value: 'Sep – Dec 2026' }
   - { label: Stack, value: 'Unity 6 · Burst · Jobs · Mirror · Steamworks' }
   - { label: Status, value: Discontinued }
@@ -25,7 +25,7 @@ facts:
 work:
   section: main
   no: '02'
-  role: Programmer
+  role: Solo
   notable: Burst horde, GPU-instanced sprites, Mirror netcode
   thumbCode: |-
     [BurstCompile]
@@ -38,9 +38,7 @@ import atlas from '../../assets/img/horde-atlas.jpg';
 <Section label="01 — Context" title="Why a dropped game is here" id="context">
 Up to four players drive an open jeep across open terrain, shoot from the seats and the roof, and keep the engine alive while an endless horde closes in. One player hosts over Steam.
 
-We applied to Gamedevist DeepJam with it and were accepted, then dropped it because it wasn't fun enough, and took Limbival to the jam instead. The two games share nothing. The game is discontinued; the horde and the netcode are why it's on this page.
-
-<Fragment slot="figure"><Todo as="box">[Team for this project, if anyone besides you worked on it]</Todo></Fragment>
+I built it alone. Our team applied to Gamedevist DeepJam with it and was accepted, then dropped it because it wasn't fun enough, and took Limbival to the jam instead. The two games share nothing. The game is discontinued; the horde and the netcode are why it's on this page.
 </Section>
 
 <Section label="02 — Horde" title="A horde in native arrays" id="horde">
@@ -84,7 +82,7 @@ The host owns the simulation. Sending every enemy would never fit, so a spawn wa
 
 After that the host only sends small corrections, about 6 bytes per enemy, more often for enemies near the jeep. They travel unreliably with a 16-bit sequence number per enemy, so a late packet can't overwrite a newer position. Players who join mid-run receive the horde state in 32 KB chunks.
 
-The car itself is host-authoritative. The driver sends input with a sequence number; the host drops stale or out-of-order packets, and brakes the car if input stops arriving for half a second.
+The car itself is host-authoritative. The driver sends input with a sequence number; the host drops stale or out-of-order packets, and brakes the car if input stops arriving for half a second. We playtested it over Steam several times.
 
 <Fragment slot="figure">
   <Code code={`[Command(channel = Channels.Unreliable)]
@@ -124,7 +122,5 @@ return Mathf.Clamp(force, 0f, limit);`} />
 </Section>
 
 <Section label="06 — Process" title="Working with AI" id="ai">
-AI coding agents wrote most of the scripts. I decided what to build and the constraints, built and wired the scenes and prefabs, tuned how it felt to play, and checked the results in play and in the profiler.
-
-<Fragment slot="figure"><Todo as="box">[Confirm this split and name one decision that was yours, e.g. choosing seeded packs over lockstep]</Todo></Fragment>
+AI coding agents wrote most of the scripts. Before that I researched Unity's job system, Burst and GPU-driven rendering, so I could decide what to build and set the constraints. Then I built and wired the scenes and prefabs, tuned how it felt to play, and checked the results in play and in the profiler.
 </Section>
