@@ -16,10 +16,10 @@ summary: A hand-drawn first-person arena game. I was the only programmer on a te
 bandMedia: video
 facts:
   - { label: Role, value: Sole programmer }
-  - { label: Team, value: 'Six — art, design, audio' }
+  - { label: Team, value: 'Cryers For The Future, six people' }
   - { label: Stack, value: 'Unity 6 · C# · Steamworks' }
-  - { label: Status, value: 'Free demo on Steam ↗', href: 'https://store.steampowered.com/app/2780750/' }
-  - { label: Dates, value: '[add]', todo: true }
+  - { label: Status, value: 'Free demo on Steam since 19 Oct 2026 ↗', href: 'https://store.steampowered.com/app/2780750/' }
+  - { label: Dates, value: 'Oct 2025 – present' }
 work:
   section: main
   no: '01'
@@ -43,7 +43,7 @@ As the only programmer, everything that ran was my responsibility: combat, enemy
 </Section>
 
 <Section label="02 — Performance" title="Enemy AI across frames" id="perf">
-Later waves put dozens of enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. I split the horde into groups and updated one group per frame — which fixed the spikes and introduced a timer bug that made every enemy slower.
+Later waves put 50+ enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. I split the horde into groups and updated one group per frame — which fixed the spikes and introduced a timer bug that made every enemy slower.
 
 <Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">Spreading enemy AI across frames fixed the stutter. It also slowed every enemy down. →</Callout>
 

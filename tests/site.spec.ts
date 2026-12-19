@@ -120,7 +120,7 @@ test('production build hides placeholders but keeps the draft flag', async ({ pa
   await page.goto('/projects/limbival/');
   await expect(page.locator('[data-todo]')).toHaveCount(0);
   await expect(page.locator('.ph')).toHaveCount(0);
-  await expect(page.locator('.band dl')).not.toContainText('Dates');
+  await expect(page.locator('.band dl')).not.toContainText('[add]');
   await page.goto('/notes/staggered-enemy-ai/');
   await expect(page.locator('[data-todo]')).toHaveCount(0);
   await expect(page.locator('.note-flag')).toContainText('Draft note');
