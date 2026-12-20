@@ -3,7 +3,9 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/silkscreen/400.css';
 import '../styles/global.css';
+import '../styles/skin-y2k.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import newsLatin from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
 import newsItalicLatin from '@fontsource-variable/newsreader/files/newsreader-latin-wght-italic.woff2?url';
@@ -72,7 +74,16 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     {serif && <link rel="preload" href={newsLatin} as="font" type="font/woff2" crossorigin />}
     {serif && <link rel="preload" href={newsItalicLatin} as="font" type="font/woff2" crossorigin />}
-    <script is:inline>document.documentElement.classList.add('js')</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Design preview: ?skin=y2k applies a skin for this browser session, ?skin=off clears it.
+      try {
+        const q = new URLSearchParams(location.search).get('skin');
+        if (q) q === 'off' ? sessionStorage.removeItem('skin') : sessionStorage.setItem('skin', q);
+        const s = sessionStorage.getItem('skin');
+        if (s) document.documentElement.dataset.skin = s;
+      } catch {}
+    </script>
     <slot name="head" />
   </head>
   <body>
