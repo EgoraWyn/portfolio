@@ -1,10 +1,10 @@
-/* Design lab C: underwater Frutiger Aero (Vista/7 glass, glossy orbs and pills, bubbles, fish, light rays).
+/* Design lab C: underwater Frutiger Aero over real photos (Vista/7 glass, glossy orbs and pills).
    Light = sunlit shallows, dark = midnight sea. Mode lives on .aero[data-mode]. */
 
-.aero{
+.aero{--bar-h:53px;--status-h:29px;--rail-x:95px;--viewer-x:95px;
   --sans:'Segoe UI','Selawik',Frutiger,'Frutiger Linotype','Myriad Pro','Lucida Grande','DejaVu Sans',system-ui,sans-serif;
   --ink:#06304f;--ink2:#1d5878;--link:#0a6fb8;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.16));
+  --glass:linear-gradient(180deg,rgba(255,255,255,.55),rgba(235,250,255,.42));
   --glass-line:rgba(255,255,255,.8);
   --glass-shadow:0 12px 40px rgba(0,50,95,.35);
   --sheen:linear-gradient(180deg,rgba(255,255,255,.75) 0,rgba(255,255,255,.28) 50%,rgba(255,255,255,.06) 51%,rgba(255,255,255,.2) 100%);
@@ -13,7 +13,7 @@
   --green:linear-gradient(180deg,#e9ffd0 0,#9be15d 48%,#3c9f1e 50%,#6cc63a 100%);
   --glow:rgba(110,225,255,.85);
   color:var(--ink);font-family:var(--sans);letter-spacing:0;
-  background:linear-gradient(180deg,#d8f8ff 0,#7fdcf6 12%,#2fb0e4 40%,#0d78b8 72%,#07508a 100%)}
+}
 .aero[data-mode='dark']{
   --ink:#e4f6ff;--ink2:#a6d9f2;--link:#7fe3ff;
   --glass:linear-gradient(180deg,rgba(20,80,125,.42),rgba(3,25,48,.42));
@@ -22,49 +22,21 @@
   --sheen:linear-gradient(180deg,rgba(255,255,255,.28) 0,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 51%,rgba(255,255,255,.05) 100%);
   --streaks:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.05) 46px 64px,transparent 64px 150px);
   --glow:rgba(80,220,255,.9);
-  background:linear-gradient(180deg,#0b4f78 0,#063656 18%,#03223d 50%,#01111f 100%)}
+}
 .aero ::selection{background:#1b98dc;color:#fff}
 .aero :focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1b98dc}
 
-/* ---------- the sea ---------- */
-.aero .sea{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-/* surface shimmer */
-.aero .sea::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:120px;opacity:.7;
-  background:radial-gradient(60px 10px at 20% 30%,rgba(255,255,255,.9),transparent 70%),radial-gradient(90px 12px at 55% 50%,rgba(255,255,255,.8),transparent 70%),
-    radial-gradient(70px 9px at 82% 25%,rgba(255,255,255,.9),transparent 70%),radial-gradient(120px 14px at 38% 75%,rgba(255,255,255,.55),transparent 70%);
-  background-size:420px 120px;animation:aero-drift 30s linear infinite}
-/* seabed glow */
-.aero .sea::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
-  background:radial-gradient(70% 100% at 30% 120%,rgba(126,217,87,.35),transparent 70%),radial-gradient(60% 90% at 85% 120%,rgba(255,224,102,.22),transparent 70%)}
-.aero[data-mode='dark'] .sea::before{opacity:.18}
-.aero[data-mode='dark'] .sea::after{background:radial-gradient(60% 90% at 25% 120%,rgba(60,240,200,.18),transparent 70%),radial-gradient(50% 80% at 80% 120%,rgba(110,120,255,.2),transparent 70%)}
-.aero .rays{position:absolute;left:-30%;right:-30%;top:-10%;height:110%;transform-origin:50% 0;
-  background:repeating-conic-gradient(from 160deg at 50% -8%,transparent 0deg,rgba(255,255,255,.42) 2deg,transparent 5deg,transparent 9deg,rgba(255,255,255,.24) 11deg,transparent 14deg);
-  -webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 45%,transparent 85%);mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 45%,transparent 85%);
-  filter:blur(3px);animation:aero-sway 16s ease-in-out infinite alternate}
-.aero[data-mode='dark'] .rays{opacity:.35;filter:blur(3px) hue-rotate(10deg)}
-.aero .caustics{position:absolute;inset:0;opacity:.55;mix-blend-mode:overlay;
-  background:radial-gradient(28px 18px at 20% 30%,#fff,transparent 70%),radial-gradient(40px 22px at 70% 60%,#fff,transparent 70%),radial-gradient(22px 16px at 45% 80%,#fff,transparent 70%),radial-gradient(34px 20px at 90% 15%,#fff,transparent 70%);
-  background-size:260px 200px;filter:blur(2px);animation:aero-drift 40s linear infinite reverse}
-.aero[data-mode='dark'] .caustics{opacity:.08}
-.aero .sea span{position:absolute;bottom:-60px;width:var(--s);height:var(--s);border-radius:50%;
-  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.28) 24%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.4) 100%);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);animation:aero-rise var(--d) linear var(--dl) infinite}
-.aero[data-mode='dark'] .sea span{background:radial-gradient(circle at 32% 28%,rgba(200,250,255,.9) 0 9%,rgba(120,230,255,.18) 26%,rgba(120,230,255,.02) 62%,rgba(120,230,255,.45) 100%);
-  box-shadow:inset 0 0 0 1px rgba(140,235,255,.5),0 0 10px rgba(80,220,255,.45)}
-.aero .fish{position:absolute;left:0;width:84px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,40,80,.3));animation:aero-swim 38s linear infinite}
-.aero .fish.f1{top:30%;animation-delay:-6s}
-.aero .fish.f2{top:62%;width:60px;animation-duration:48s;animation-delay:-30s}
-.aero .fish.f3{top:12%;width:48px;animation-duration:56s;animation-delay:-18s}
-.aero[data-mode='dark'] .fish{opacity:.55;filter:drop-shadow(0 0 8px rgba(255,190,80,.5))}
-@keyframes aero-rise{0%{transform:translate(0,0)}25%{transform:translate(8px,-28vh)}50%{transform:translate(-6px,-56vh)}75%{transform:translate(7px,-84vh)}100%{transform:translate(0,-118vh)}}
-@keyframes aero-swim{0%{transform:translate(110vw,0) scaleX(1)}50%{transform:translate(-10vw,3vh) scaleX(1)}50.01%{transform:translate(-10vw,3vh) scaleX(-1)}100%{transform:translate(110vw,0) scaleX(-1)}}
-@keyframes aero-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
-@keyframes aero-drift{from{background-position:0 0}to{background-position:420px 0}}
-/* reduced motion: freeze the sea mid-scene (negative delays keep bubbles spread out) */
-@media (prefers-reduced-motion:reduce){
-  .aero .sea span,.aero .fish,.aero .rays,.aero .sea::before,.aero .caustics{animation-duration:var(--d,40s)!important;animation-play-state:paused!important}
+/* ---------- the sea: real photos, set as --day / --night by the component ---------- */
+.aero{background:#0d78b8 var(--day) center 30% / cover no-repeat}
+.aero[data-mode='dark']{background:#021a30 var(--night) center 35% / cover no-repeat}
+@media (max-width:1100px){
+  .aero{background-image:var(--day-s)}
+  .aero[data-mode='dark']{background-image:var(--night-s)}
 }
+/* keep the photo, lift the glass off it a little */
+.aero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(210,245,255,.35) 0,rgba(210,245,255,0) 30%,rgba(0,40,80,0) 70%,rgba(0,40,80,.3) 100%)}
+.aero[data-mode='dark']::before{background:linear-gradient(180deg,rgba(0,10,25,.15),rgba(0,10,25,.45))}
 
 /* ---------- glass ---------- */
 .aero .bar{position:relative;background:var(--sheen),rgba(255,255,255,.12);border-bottom:1px solid var(--glass-line);
@@ -123,7 +95,7 @@
 .aero .tile.on h3{color:var(--link)}
 .aero .tile span{font-size:12px;color:var(--ink2)}
 
-.aero .status{font-size:12px;color:var(--ink);background:var(--sheen),rgba(255,255,255,.12);border-top:1px solid var(--glass-line);
+.aero .status{font-size:12px;color:var(--ink);background:var(--sheen),rgba(235,250,255,.55);border-top:1px solid var(--glass-line);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .aero[data-mode='dark'] .status{background:var(--sheen),rgba(4,30,55,.45)}
 .aero .status a{color:var(--ink)}
@@ -137,11 +109,6 @@
   .aero .intro h1{font-size:44px}
   .aero .btn{padding:6px 11px;font-size:13px}
   .aero .screen{margin:6px}
-  .aero .fish{width:48px}
 }
-.aero .fish.f4{top:44%;width:36px;animation-duration:44s;animation-delay:-40s}
-.aero .fish.f5{top:76%;width:54px;animation-duration:60s;animation-delay:-8s}
-/* a big soft sun from the surface */
-.aero .rays::after{content:"";position:absolute;left:50%;top:-8%;width:60vw;height:40vh;transform:translateX(-50%);
-  background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,0))}
-.aero[data-mode='dark'] .rays::after{background:radial-gradient(closest-side,rgba(150,230,255,.35),rgba(150,230,255,0))}
+.aero .credit{opacity:.8}
+.aero .credit a{text-decoration:underline}

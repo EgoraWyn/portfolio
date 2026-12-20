@@ -3,19 +3,29 @@
    One screen, no page scroll: header, a 1fr stage (viewer | intro), the tile rail, a status bar. */
 
 /* ---------- shared structure ---------- */
+/* Sizing works from the screen height down: the tile size and the fixed chrome heights leave
+   --screen-h for the 16:9 viewer, which sets the content width --w. Spare width stays empty
+   at the sides; nothing is stretched. The --*-h / --*-x values are the measured chrome heights
+   of each theme (bar, status bar, rail without its tiles, viewer without its screen). */
 .y2{--gap:clamp(10px,1.2vw,18px);--px:'Silkscreen','Courier New',monospace;
   --sans:Verdana,Tahoma,'DejaVu Sans',Geneva,sans-serif;
-  --tile:clamp(84px,calc(17vh - 20px),210px);
+  --tile:clamp(84px,calc(15vh - 10px),190px);
+  --bar-h:53px;--status-h:27px;--rail-x:80px;--viewer-x:78px;
+  --intro-w:clamp(280px,24vw,420px);
+  --screen-h:calc(100vh - var(--bar-h) - var(--status-h) - 3 * var(--gap) - var(--tile) - var(--rail-x) - var(--viewer-x) - 8px);
+  --screen-w:calc(var(--screen-h) * 16 / 9);
+  --w:min(100% - 2 * var(--pad),var(--screen-w) + 18px + var(--gap) + var(--intro-w));
   position:relative;isolation:isolate;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
   font:400 15px/1.5 var(--sans);letter-spacing:-.01em}
-.y2 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(var(--pad),calc((100% - 1840px) / 2 + var(--pad)))}
+@supports (height:100dvh){.y2{--screen-h:calc(100dvh - var(--bar-h) - var(--status-h) - 3 * var(--gap) - var(--tile) - var(--rail-x) - var(--viewer-x) - 8px)}}
+.y2 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(12px,calc((100% - var(--w)) / 2))}
 .y2 .logo{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--sans);letter-spacing:-1px}
 .y2 .orb{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 15px/1 var(--px)}
 .y2 .tabs{display:flex;align-items:center;gap:3px;font:11px var(--px);text-transform:uppercase}
 .y2 .tabs a{padding:7px 12px 6px}
 
-.y2 .grid{flex:1;min-height:0;width:100%;max-width:1840px;margin:0 auto;padding:var(--gap) var(--pad);
-  display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,27vw,440px);grid-template-rows:minmax(0,1fr) auto;
+.y2 .grid{flex:1;min-height:0;width:var(--w);margin:0 auto;padding:var(--gap) 0;
+  display:grid;grid-template-columns:minmax(0,1fr) var(--intro-w);grid-template-rows:auto auto;align-content:center;
   grid-template-areas:'viewer intro' 'rail rail';gap:var(--gap)}
 .y2 .grid>*{min-width:0;min-height:0}
 .y2 .viewer{grid-area:viewer;display:flex;flex-direction:column}
@@ -26,8 +36,8 @@
 .y2 .titlebar>span,.y2 .titlebar>h2{flex:1;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .y2 .titlebar i{flex:none;width:11px;height:11px;border-radius:50%}
 
-/* the screen fills whatever height is left; media covers it */
-.y2 .screen{position:relative;flex:1;min-height:0;margin:8px;overflow:hidden;background:var(--c);transition:background-color .4s}
+/* a true 16:9 screen */
+.y2 .screen{position:relative;flex:none;aspect-ratio:16/9;margin:8px;overflow:hidden;background:var(--c);transition:background-color .4s}
 .y2 .screen::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 .y2 .scene .media{inset:0;left:0;right:0;top:0;aspect-ratio:auto;box-shadow:none}
 .y2 .scene .vik{right:1%;bottom:0;height:80%}
@@ -36,8 +46,8 @@
 .y2 .caption{flex:none;display:flex;justify-content:flex-end;padding:0 8px 8px}
 
 .y2 .intro .in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(14px,1.6vw,22px)}
-.y2 .intro h1{font:700 clamp(44px,4.2vw,84px)/.95 var(--sans);letter-spacing:-.05em}
-.y2 .intro .role{font-size:clamp(15px,1.1vw,18px);line-height:1.4}
+.y2 .intro h1{font:700 clamp(40px,3.6vw,76px)/.95 var(--sans);letter-spacing:-.05em}
+.y2 .intro .role{font-size:clamp(15px,1.05vw,18px);line-height:1.4}
 .y2 .intro p{font-size:14px}
 .y2 .btns{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
 .y2 .btn{display:inline-block;padding:7px 12px 6px;font:11px/1.2 var(--px);text-transform:uppercase;letter-spacing:.03em}
@@ -46,11 +56,10 @@
 .y2 .bar2 .nav button{width:24px;height:20px;font:12px/1 var(--sans)}
 .y2 .bar2 .nav button:disabled{opacity:.35;cursor:default}
 .y2 .rail.static .nav button,.y2 .rail.static .count{display:none}
-.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--tile),calc(var(--tile) * 1.4));column-gap:var(--gap);
-  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 12px 8px}
+.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:var(--tile);column-gap:var(--gap);
+  overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:12px;scrollbar-width:none;padding:10px 12px 8px}
 .y2 .track::-webkit-scrollbar{display:none}
 .y2 .track>*{scroll-snap-align:start}
-.y2 .track{scroll-padding-inline:12px}
 .y2 .tile .sq::after{display:none}
 .y2 .tile .sq img{filter:saturate(.55) brightness(.8);mix-blend-mode:normal}
 .y2 .tile.on .sq img,.y2 .tile:hover .sq img{filter:none}
@@ -58,21 +67,21 @@
 .y2 .tile h3{margin-top:6px;font:11px/1.3 var(--px);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .y2 .tile span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.y2 .status{flex:none;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;padding:5px var(--pad);font-size:11px}
+.y2 .status{flex:none;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;padding:5px 12px;font-size:11px}
 
-/* tablet: narrower intro */
 @media (max-width:1100px){
-  .y2 .grid{grid-template-columns:minmax(0,1fr) 260px}
+  .y2{--intro-w:250px}
   .y2 .intro .blurb{display:none}
 }
-/* phone: intro, viewer, rail stacked, still one screen */
+/* phone: intro, viewer, rail stacked and centred in one screen */
 @media (max-width:760px){
-  .y2{--tile:clamp(76px,calc(14vh - 6px),120px);font-size:14px}
-  .y2 .bar{gap:10px;padding:8px 12px}
+  .y2{--tile:clamp(76px,calc(19vh - 24px),150px);--w:calc(100% - 20px);font-size:14px}
+  .y2 .bar{gap:10px;padding:8px 10px}
   .y2 .logo .lt{display:none}
   .y2 .tabs{gap:2px;font-size:10px}
   .y2 .tabs a{padding:6px 7px 5px}
-  .y2 .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'intro' 'viewer' 'rail';padding:8px 10px;gap:8px}
+  .y2 .grid{grid-template-columns:minmax(0,1fr);grid-template-areas:'intro' 'viewer' 'rail';padding:8px 0;gap:8px}
+  .y2 .grid{grid-template-rows:auto auto auto}
   .y2 .intro .titlebar{display:none}
   .y2 .intro .in{gap:6px;padding:12px 14px;overflow:visible}
   .y2 .intro h1{font-size:40px}
@@ -86,10 +95,13 @@
   .y2 .tile span{display:none}
   .y2 .status{display:none}
 }
-/* very short windows (landscape phones): let the page scroll rather than crush it */
+@media (max-width:760px) and (min-height:760px){
+  .y2 .intro .blurb{display:block;font-size:13px;line-height:1.45}
+  .y2 .tile span{display:block}
+}
+/* very short windows (landscape phones): scroll rather than crush */
 @media (max-height:520px){
-  .y2{height:auto;min-height:100vh;overflow:visible}
-  .y2 .viewer{min-height:300px}
+  .y2{height:auto;min-height:100vh;overflow:visible;--screen-h:320px}
 }
 
 /* ---------- B: launcher (dark chrome, orange) ---------- */

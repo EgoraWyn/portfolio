@@ -3,11 +3,13 @@
    landing (#rail, #field, .scene, #tag, #tag2, #cover) so src/scripts/landing.ts drives it.
    `theme` picks the material: "launcher" (dark chrome) or "aero" (underwater Frutiger Aero, light and dark).
    The page is locked to the viewport height: nothing scrolls except the tile rail. */
-import { Picture } from 'astro:assets';
+import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Trailer from '../Trailer.astro';
 import Code from '../Code.astro';
 import viktor from '../../assets/img/viktor.png';
+import seaDay from '../../assets/lab/sea-day.jpg';
+import seaNight from '../../assets/lab/sea-night.jpg';
 import { getProjects, projectHref } from '../../lib/content';
 import { CV_EN, EMAIL, LINKS } from '../../lib/site';
 import '../../styles/lab-y2k.css';
@@ -28,17 +30,16 @@ const nav: [string, string][] = [
   [CV_EN, 'CV'],
   [`mailto:${EMAIL}`, 'Contact'],
 ];
-// Bubbles for the aero sea: [left %, size px, duration s, delay s]
-const bubbles: [number, number, number, number][] = [
-  [2, 14, 17, 0], [5, 34, 26, 9], [9, 8, 12, 4], [13, 20, 19, 14], [17, 46, 30, 3], [21, 10, 14, 8], [25, 18, 18, 1],
-  [30, 7, 11, 6], [34, 28, 23, 12], [39, 12, 15, 2], [44, 9, 13, 10], [48, 38, 28, 5], [53, 15, 17, 13], [57, 8, 12, 7],
-  [61, 24, 21, 0], [65, 11, 14, 11], [69, 52, 32, 16], [73, 9, 13, 3], [77, 19, 18, 9], [81, 30, 24, 2], [85, 8, 11, 12],
-  [88, 16, 16, 6], [92, 40, 27, 10], [95, 10, 14, 1], [98, 22, 20, 15],
-];
+// Aero backgrounds: real photos from Wikimedia Commons (credited in the status bar).
+const bg = async (src: ImageMetadata, width: number) => (await getImage({ src, width, format: 'webp', quality: 72 })).src;
+const bgVars =
+  theme === 'aero'
+    ? `--day:url(${await bg(seaDay, 2400)});--day-s:url(${await bg(seaDay, 1100)});--night:url(${await bg(seaNight, 2048)});--night-s:url(${await bg(seaNight, 1100)})`
+    : undefined;
 ---
 <BaseLayout chrome={false}>
   <meta slot="head" name="robots" content="noindex" />
-  <div class:list={['y2', theme]} id="y2">
+  <div class:list={['y2', theme]} id="y2" style={bgVars}>
     {theme === 'aero' && (
       <>
         <script is:inline>
@@ -49,28 +50,6 @@ const bubbles: [number, number, number, number][] = [
             root.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
           })();
         </script>
-        <div class="sea" aria-hidden="true">
-          <div class="rays"></div>
-          <div class="caustics"></div>
-          {bubbles.map(([l, s, d, dl]) => <span style={`left:${l}%;--s:${s}px;--d:${d}s;--dl:-${dl}s`}></span>)}
-          {[1, 2, 3, 4, 5].map((n) => (
-            <svg class={`fish f${n}`} viewBox="0 0 64 36" width="64" height="36">
-              <defs>
-                <linearGradient id={`fg${n}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" stop-color={n === 2 ? '#fff6a8' : '#ffd36b'} />
-                  <stop offset=".5" stop-color={n === 2 ? '#ffd21f' : '#ff8a1f'} />
-                  <stop offset="1" stop-color={n === 2 ? '#d99400' : '#d4480a'} />
-                </linearGradient>
-              </defs>
-              <path d="M44 18 62 4v28z" fill={`url(#fg${n})`} opacity=".9" />
-              <ellipse cx="26" cy="18" rx="24" ry="14" fill={`url(#fg${n})`} />
-              {n !== 2 && <path d="M22 5c3 8 3 18 0 26M32 6c2 8 2 16 0 24" stroke="#fff" stroke-width="3.5" fill="none" opacity=".85" />}
-              <ellipse cx="24" cy="10" rx="16" ry="5" fill="#fff" opacity=".45" />
-              <circle cx="11" cy="15" r="3" fill="#0b2033" />
-              <circle cx="10" cy="14" r="1" fill="#fff" />
-            </svg>
-          ))}
-        </div>
       </>
     )}
     <header class="bar">
@@ -166,6 +145,12 @@ const bubbles: [number, number, number, number][] = [
       <a href={LINKS.itch}>itch.io ↗</a>
       <a href={LINKS.linkedin}>LinkedIn ↗</a>
       <a href={LINKS.steam}>Steam ↗</a>
+      {theme === 'aero' && (
+        <span class="credit">
+          Photos: <a href="https://commons.wikimedia.org/wiki/File:Reef2274_(9717745696).jpg">NOAA</a> (public domain),
+          <a href="https://commons.wikimedia.org/wiki/File:Bubble_Ring_in_Sunlight.JPG">Joe Burch</a> (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>)
+        </span>
+      )}
     </footer>
   </div>
 </BaseLayout>
