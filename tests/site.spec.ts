@@ -13,7 +13,7 @@ function trackErrors(page: Page) {
 test('landing renders headline, tiles and the first project scene', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Game programmer.');
-  await expect(page.locator('#rail .tile')).toHaveCount(6);
+  await expect(page.locator('#rail .tile')).toHaveCount(7);
   await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
 });
@@ -23,9 +23,9 @@ test('hovering another tile swaps the right-hand panel', async ({ page }) => {
   await page.goto('/');
   const before = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
   await page.locator('#rail .tile').nth(2).hover();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Unity Auto Reload');
-  await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://github.com/EgoraWyn/unity-auto-reload');
-  await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/unity-auto-reload/');
+  await expect(page.locator('.scene.on .ttl')).toHaveText('Do You Even Love Me');
+  await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://egora.itch.io/do-you-even-love-me');
+  await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/do-you-even-love-me/');
   const after = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
   expect(after).not.toBe(before);
 });
@@ -33,9 +33,9 @@ test('hovering another tile swaps the right-hand panel', async ({ page }) => {
 test('rail pagination moves to the next page of tiles', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await expect(page.locator('#rail .count')).toHaveText('01–04 / 06');
+  await expect(page.locator('#rail .count')).toHaveText('01–04 / 07');
   await page.locator('#rail .next').click();
-  await expect(page.locator('#rail .count')).toHaveText('03–06 / 06');
+  await expect(page.locator('#rail .count')).toHaveText('04–07 / 07');
   await expect(page.locator('#rail .prev')).toBeEnabled();
 });
 
@@ -137,8 +137,8 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(4).focus();
+  await page.locator('#rail .tile').nth(3).focus();
   await expect(page.locator('.scene.on .ttl')).toHaveText('Send Help');
-  const outline = await page.locator('#rail .tile').nth(4).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(3).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });
