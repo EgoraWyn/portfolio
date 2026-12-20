@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/'];
+const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/'];
 
 /** Collect console errors and uncaught exceptions for a page. */
 function trackErrors(page: Page) {
@@ -13,19 +13,19 @@ function trackErrors(page: Page) {
 test('landing renders headline, tiles and the first project scene', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('game programmer');
-  await expect(page.locator('#rail .tile')).toHaveCount(6);
+  await expect(page.locator('#rail .tile')).toHaveCount(7);
   await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
 });
 
-test('hovering the second tile swaps the right-hand panel', async ({ page }) => {
+test('hovering another tile swaps the right-hand panel', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   const before = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
-  await page.locator('#rail .tile').nth(1).hover();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Unity Auto Reload');
-  await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://github.com/EgoraWyn/unity-auto-reload');
-  await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/unity-auto-reload/');
+  await page.locator('#rail .tile').nth(2).hover();
+  await expect(page.locator('.scene.on .ttl')).toHaveText('Do You Even Love Me');
+  await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://egora.itch.io/do-you-even-love-me');
+  await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/do-you-even-love-me/');
   const after = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
   expect(after).not.toBe(before);
 });
@@ -33,9 +33,9 @@ test('hovering the second tile swaps the right-hand panel', async ({ page }) => 
 test('rail pagination moves to the next page of tiles', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await expect(page.locator('#rail .count')).toHaveText('1–4 of 6');
+  await expect(page.locator('#rail .count')).toHaveText('1–4 of 7');
   await page.locator('#rail .next').click();
-  await expect(page.locator('#rail .count')).toHaveText('3–6 of 6');
+  await expect(page.locator('#rail .count')).toHaveText('4–7 of 7');
   await expect(page.locator('#rail .prev')).toBeEnabled();
 });
 
@@ -120,7 +120,7 @@ test('production build hides placeholders but keeps the draft flag', async ({ pa
   await page.goto('/projects/limbival/');
   await expect(page.locator('[data-todo]')).toHaveCount(0);
   await expect(page.locator('.ph')).toHaveCount(0);
-  await expect(page.locator('.band dl')).not.toContainText('Dates');
+  await expect(page.locator('.band dl')).not.toContainText('[add]');
   await page.goto('/notes/staggered-enemy-ai/');
   await expect(page.locator('[data-todo]')).toHaveCount(0);
   await expect(page.locator('.note-flag')).toContainText('Draft note');
@@ -137,8 +137,8 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(2).focus();
+  await page.locator('#rail .tile').nth(3).focus();
   await expect(page.locator('.scene.on .ttl')).toHaveText('Send Help');
-  const outline = await page.locator('#rail .tile').nth(2).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(3).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });

@@ -1,0 +1,127 @@
+---
+title: Car Driving Project
+sub: Co-op horde · Burst + Mirror
+role: Programmer
+color: '#c7862a'
+dark: '#94621c'
+img: ../../assets/img/horde.jpg
+wide: ../../assets/img/horde.jpg
+wideAlt: A stress test with a dense horde of sprite enemies around the jeep
+panel: shot
+tag: Discontinued — tech prototype
+link: { label: 'Watch the stress test ↗', url: 'https://youtu.be/D_wem495Sy0' }
+order: 2
+featured: true
+kicker: Project 02 · Four-player co-op prototype
+summary: A four-player online co-op game where cargo robots escape across a planet in an open jeep while a huge horde chases them. We dropped it as a game, but the horde and network code are the most technical work I have.
+bandMedia: image
+facts:
+  - { label: Role, value: 'Sole programmer' }
+  - { label: 3D art, value: kothe24 }
+  - { label: Dates, value: 'Sep – Dec 2026' }
+  - { label: Stack, value: 'Unity 6 · Burst · Jobs · Mirror · Steamworks' }
+  - { label: Status, value: Discontinued }
+  - { label: Video, value: 'Stress test ↗', href: 'https://youtu.be/D_wem495Sy0' }
+  - { label: Build, value: 'itch.io ↗', href: 'https://egora.itch.io/cardrivingproject' }
+work:
+  section: main
+  no: '02'
+  role: Sole programmer
+  notable: Burst horde, GPU-instanced sprites, Mirror netcode
+  thumbCode: |-
+    [BurstCompile]
+    struct HordeMoveJob
+      : IJobParallelFor
+---
+import { Picture } from 'astro:assets';
+import atlas from '../../assets/img/horde-atlas.jpg';
+
+<Section label="01 — Context" title="Why a dropped game is here" id="context">
+Up to four players drive an open jeep across open terrain, shoot from the seats and the roof, and keep the engine alive while an endless horde closes in. One player hosts over Steam.
+
+I programmed it alone, and kothe24 made the 3D art. Our team applied to Gamedevist DeepJam with it and was accepted, then dropped it because it wasn't fun enough, and took Limbival to the jam instead. The two games share nothing. The game is discontinued; the horde and the netcode are why it's on this page.
+</Section>
+
+<Section label="02 — Horde" title="A horde in native arrays" id="horde">
+There are no GameObjects per enemy. Every field — position, velocity, state, kind — is its own persistent `NativeArray`, indexed by slot, and a chain of Burst jobs steers all of them at a fixed 30 Hz tick. The capacity goes up to 262,144 slots.
+
+Instead of checking enemies against each other, the jobs bin them into a 384 × 384 grid of 1 m cells around the jeep and blur the counts into a density field. Each enemy walks down the gradient, so the cost per enemy stays flat as the crowd grows.
+
+Enemies are camera-facing sprites. A Burst job culls them against the camera and packs each visible one into 16 bytes, written straight into a GPU buffer, and one `Graphics.RenderMeshIndirect` call draws the whole horde.
+
+<Fragment slot="figure">
+  <Code code={`[BurstCompile]
+internal struct HordeMoveJob : IJobParallelFor
+{
+    [ReadOnly] public NativeArray<int> Active;
+    [NativeDisableParallelForRestriction] public NativeArray<byte> State;
+    [ReadOnly] public NativeArray<byte> Kind;
+    [NativeDisableParallelForRestriction] public NativeArray<float2> Pos;
+    [NativeDisableParallelForRestriction] public NativeArray<float2> PrevPos;
+    [NativeDisableParallelForRestriction] public NativeArray<float2> Vel;
+    public HordeGridView Grid;`} />
+  <figcaption>HordeJobs.cs: the steering job reads and writes the struct-of-arrays data.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Numbers" title="What the profiler showed" id="numbers">
+All measured in the Unity Editor on my laptop (i5-12450H, RTX 3060 Laptop), with Burst safety checks on:
+
+- At 2,000 enemies, moving the simulation from managed C# to Burst jobs cut the step from 2.11 ms to 0.90 ms. That was in October 2026, before the horde was rewritten around native arrays.
+- At about 150,000 enemies alive, overlapping the job chain cut the horde step from 20.7 ms to 11.9 ms.
+- At 152,551 alive (122,362 drawn), the main thread spent 2.25 ms on the simulation step and 2.22 ms on drawing.
+
+<Fragment slot="figure">
+  <Picture src={atlas} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A sprite atlas of grey low-poly creatures in many poses and view angles" />
+  <figcaption>The horde atlas: each enemy is a quad that picks its cell by pose and view angle.</figcaption>
+  <Todo as="caption">[Fresh numbers from a build: frame time at 1k / 10k / 60k / 150k alive, no-enemy baseline]</Todo>
+</Fragment>
+</Section>
+
+<Section label="04 — Network" title="Sending a horde over Steam" id="network">
+The host owns the simulation. Sending every enemy would never fit, so a spawn wave goes out as one record — a seed, a count and a centre — and every machine expands it into the same enemies with an integer-only random generator. An editor test checks that a 1,000-enemy pack fits in under 100 bytes.
+
+After that the host only sends small corrections, about 6 bytes per enemy, more often for enemies near the jeep. They travel unreliably with a 16-bit sequence number per enemy, so a late packet can't overwrite a newer position. Players who join mid-run receive the horde state in 32 KB chunks.
+
+The car itself is host-authoritative. The driver sends input with a sequence number; the host drops stale or out-of-order packets, and brakes the car if input stops arriving for half a second. We playtested it over Steam several times.
+
+<Fragment slot="figure">
+  <Code code={`[Command(channel = Channels.Unreliable)]
+private void CmdDrive(uint revision, uint sequence, Vector2 controls,
+                      bool active, byte buttons, byte hops)
+{
+    if (!IsDriving || revision != seat.revision ||
+        !VehicleDriveMath.IsFinite(controls) ||
+        (receivedInput && !VehicleDriveMath.IsNewerSequence(sequence, lastInputSequence)))
+        return;
+    receivedInput = true;
+    lastInputSequence = sequence;
+    ResolveCar()?.ReceiveInput(this, controls, active,
+        (NetworkCar.DriveButtons)buttons, hops);
+}`} />
+  <figcaption>NetworkVehicleDriver.cs: driver input, checked against the seat revision and the last sequence.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="05 — Car" title="An arcade car without wheel colliders" id="car">
+The jeep holds itself up with four raycast suspension probes. Each grounded wheel cancels sideways speed up to its grip and drives or brakes along its rolling direction. The spring, damper and bump-stop maths are plain static functions, which made them easy to test: the project has about 2,400 checks across 14 editor test suites.
+
+<Fragment slot="figure">
+  <Code code={`float compression = offset + sag;
+if (compression <= 0f) return 0f;
+float force = spring * compression + damper * closingSpeed;
+float limit = Mathf.Max(0f, mass) * SuspensionLimit;
+if (offset > bump)
+{
+    force += spring * 4f * (offset - bump);
+    if (closingSpeed > 0f) force += damper * BumpStopDamping * closingSpeed;
+    limit = Mathf.Max(0f, mass) * BumpStopLimit;
+}
+return Mathf.Clamp(force, 0f, limit);`} />
+  <figcaption>CarPhysicsMath.SuspensionForce: the bump stop is four times stiffer than the spring.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="06 — Process" title="Working with AI" id="ai">
+AI coding agents wrote most of the scripts. Before that I researched Unity's job system, Burst and GPU-driven rendering, so I could decide what to build and set the constraints. Then I built and wired the scenes and prefabs, tuned how it felt to play, and checked the results in play and in the profiler.
+</Section>
