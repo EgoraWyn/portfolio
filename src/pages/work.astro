@@ -11,7 +11,7 @@ const rowHref = (p: Project) => (p.data.external && !p.data.href ? undefined : p
 ---
 <BaseLayout title="Work" description="Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new." current="work">
   <section class="page-title rv"><h1>Work</h1><p>Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new.</p></section>
-  {[main, protos].map((rows, k) => (
+  {[main, protos].filter((rows) => rows.length > 0).map((rows, k) => (
     <>
       {k === 1 && <h2 class="work-sub mono rv">Prototypes</h2>}
       <section class="index rv">
