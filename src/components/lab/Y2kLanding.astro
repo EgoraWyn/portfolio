@@ -1,7 +1,8 @@
 ---
 /* Design lab: Y2K landing with a modern layout. Same DOM hooks as the real
    landing (#rail, #field, .scene, #tag, #tag2, #cover) so src/scripts/landing.ts drives it.
-   `theme` picks the material: "launcher" (dark chrome) or "aero" (silver and aqua). */
+   `theme` picks the material: "launcher" (dark chrome) or "aero" (underwater Frutiger Aero, light and dark).
+   The page is locked to the viewport height: nothing scrolls except the tile rail. */
 import { Picture } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Trailer from '../Trailer.astro';
@@ -10,6 +11,9 @@ import viktor from '../../assets/img/viktor.png';
 import { getProjects, projectHref } from '../../lib/content';
 import { CV_EN, EMAIL, LINKS } from '../../lib/site';
 import '../../styles/lab-y2k.css';
+import '@fontsource/selawik/400.css';
+import '@fontsource/selawik/700.css';
+import '../../styles/lab-aero.css';
 
 interface Props {
   theme: 'launcher' | 'aero';
@@ -24,14 +28,55 @@ const nav: [string, string][] = [
   [CV_EN, 'CV'],
   [`mailto:${EMAIL}`, 'Contact'],
 ];
+// Bubbles for the aero sea: [left %, size px, duration s, delay s]
+const bubbles: [number, number, number, number][] = [
+  [4, 18, 19, 0], [11, 9, 14, 6], [17, 30, 24, 3], [26, 12, 17, 11], [33, 7, 12, 2], [41, 22, 21, 8],
+  [52, 10, 15, 4], [58, 36, 27, 13], [66, 8, 13, 1], [72, 16, 18, 9], [79, 26, 23, 5], [86, 11, 16, 12],
+  [91, 20, 20, 7], [96, 8, 12, 15],
+];
 ---
 <BaseLayout chrome={false}>
   <meta slot="head" name="robots" content="noindex" />
-  <div class:list={['y2', theme]}>
+  <div class:list={['y2', theme]} id="y2">
+    {theme === 'aero' && (
+      <>
+        <script is:inline>
+          (() => {
+            const root = document.getElementById('y2');
+            let m = null;
+            try { m = localStorage.getItem('aero-mode'); } catch {}
+            root.dataset.mode = m || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+          })();
+        </script>
+        <div class="sea" aria-hidden="true">
+          <div class="rays"></div>
+          <div class="caustics"></div>
+          {bubbles.map(([l, s, d, dl]) => <span style={`left:${l}%;--s:${s}px;--d:${d}s;--dl:-${dl}s`}></span>)}
+          {[1, 2, 3].map((n) => (
+            <svg class={`fish f${n}`} viewBox="0 0 64 36" width="64" height="36">
+              <defs>
+                <linearGradient id={`fg${n}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color={n === 2 ? '#fff6a8' : '#ffd36b'} />
+                  <stop offset=".5" stop-color={n === 2 ? '#ffd21f' : '#ff8a1f'} />
+                  <stop offset="1" stop-color={n === 2 ? '#d99400' : '#d4480a'} />
+                </linearGradient>
+              </defs>
+              <path d="M44 18 62 4v28z" fill={`url(#fg${n})`} opacity=".9" />
+              <ellipse cx="26" cy="18" rx="24" ry="14" fill={`url(#fg${n})`} />
+              {n !== 2 && <path d="M22 5c3 8 3 18 0 26M32 6c2 8 2 16 0 24" stroke="#fff" stroke-width="3.5" fill="none" opacity=".85" />}
+              <ellipse cx="24" cy="10" rx="16" ry="5" fill="#fff" opacity=".45" />
+              <circle cx="11" cy="15" r="3" fill="#0b2033" />
+              <circle cx="10" cy="14" r="1" fill="#fff" />
+            </svg>
+          ))}
+        </div>
+      </>
+    )}
     <header class="bar">
-      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span>Egora</a>
+      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span><span class="lt">Egora</span></a>
       <nav class="tabs" aria-label="Main">
         {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+        {theme === 'aero' && <button type="button" class="mode" id="mode" aria-label="Dark mode" aria-pressed="false"><i aria-hidden="true"></i></button>}
       </nav>
     </header>
 
@@ -70,7 +115,7 @@ const nav: [string, string][] = [
         <div class="in">
           <h1>Egora</h1>
           <p class="role">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
-          <p>Sole programmer on <b>Limbival</b>, a hand-drawn first-person arena game made by a team of six. I write the combat, the enemy AI, and the spreadsheet tools our designers use to add content.</p>
+          <p class="blurb">Sole programmer on <b>Limbival</b>, a hand-drawn first-person arena game made by a team of six. I write the combat, the enemy AI, and the spreadsheet tools our designers use to add content.</p>
           <div class="btns">
             <a class="btn hot" href="/projects/limbival/">Read about Limbival</a>
             <a class="btn" href={CV_EN}>CV (PDF)</a>
@@ -115,7 +160,7 @@ const nav: [string, string][] = [
       </section>
     </div>
 
-    <footer class="foot">
+    <footer class="foot status">
       <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
       <a href={LINKS.itch}>itch.io ↗</a>
       <a href={LINKS.linkedin}>LinkedIn ↗</a>
@@ -125,3 +170,16 @@ const nav: [string, string][] = [
 </BaseLayout>
 
 <script src="../../scripts/landing.ts"></script>
+<script>
+  const root = document.getElementById('y2');
+  const btn = document.getElementById('mode');
+  if (root && btn) {
+    const sync = () => btn.setAttribute('aria-pressed', String(root.dataset.mode === 'dark'));
+    sync();
+    btn.addEventListener('click', () => {
+      root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('aero-mode', root.dataset.mode); } catch {}
+      sync();
+    });
+  }
+</script>

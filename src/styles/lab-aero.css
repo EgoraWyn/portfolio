@@ -1,0 +1,141 @@
+/* Design lab C: underwater Frutiger Aero (Vista/7 glass, glossy orbs and pills, bubbles, fish, light rays).
+   Light = sunlit shallows, dark = midnight sea. Mode lives on .aero[data-mode]. */
+
+.aero{
+  --sans:'Segoe UI','Selawik',Frutiger,'Frutiger Linotype','Myriad Pro','Lucida Grande','DejaVu Sans',system-ui,sans-serif;
+  --ink:#06304f;--ink2:#1d5878;--link:#0a6fb8;
+  --glass:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.34));
+  --glass-line:rgba(255,255,255,.8);
+  --glass-shadow:0 12px 40px rgba(0,50,95,.35);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.75) 0,rgba(255,255,255,.28) 50%,rgba(255,255,255,.06) 51%,rgba(255,255,255,.2) 100%);
+  --streaks:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.14) 46px 64px,transparent 64px 150px);
+  --aqua:linear-gradient(180deg,#d9f7ff 0,#74d6fa 48%,#1b98dc 50%,#45bdf2 100%);
+  --green:linear-gradient(180deg,#e9ffd0 0,#9be15d 48%,#3c9f1e 50%,#6cc63a 100%);
+  --glow:rgba(110,225,255,.85);
+  color:var(--ink);font-family:var(--sans);letter-spacing:0;
+  background:linear-gradient(180deg,#d8f8ff 0,#7fdcf6 12%,#2fb0e4 40%,#0d78b8 72%,#07508a 100%)}
+.aero[data-mode='dark']{
+  --ink:#e4f6ff;--ink2:#a6d9f2;--link:#7fe3ff;
+  --glass:linear-gradient(180deg,rgba(20,70,110,.55),rgba(4,28,52,.55));
+  --glass-line:rgba(140,225,255,.35);
+  --glass-shadow:0 12px 40px rgba(0,0,0,.55);
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.28) 0,rgba(255,255,255,.08) 50%,rgba(255,255,255,0) 51%,rgba(255,255,255,.05) 100%);
+  --streaks:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.05) 46px 64px,transparent 64px 150px);
+  --glow:rgba(80,220,255,.9);
+  background:linear-gradient(180deg,#0b4f78 0,#063656 18%,#03223d 50%,#01111f 100%)}
+.aero ::selection{background:#1b98dc;color:#fff}
+.aero :focus-visible{outline:2px solid #fff;outline-offset:2px;box-shadow:0 0 0 4px #1b98dc}
+
+/* ---------- the sea ---------- */
+.aero .sea{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+/* surface shimmer */
+.aero .sea::before{content:"";position:absolute;left:-10%;right:-10%;top:0;height:120px;opacity:.7;
+  background:radial-gradient(60px 10px at 20% 30%,rgba(255,255,255,.9),transparent 70%),radial-gradient(90px 12px at 55% 50%,rgba(255,255,255,.8),transparent 70%),
+    radial-gradient(70px 9px at 82% 25%,rgba(255,255,255,.9),transparent 70%),radial-gradient(120px 14px at 38% 75%,rgba(255,255,255,.55),transparent 70%);
+  background-size:420px 120px;animation:aero-drift 30s linear infinite}
+/* seabed glow */
+.aero .sea::after{content:"";position:absolute;left:0;right:0;bottom:0;height:30%;
+  background:radial-gradient(70% 100% at 30% 120%,rgba(126,217,87,.35),transparent 70%),radial-gradient(60% 90% at 85% 120%,rgba(255,224,102,.22),transparent 70%)}
+.aero[data-mode='dark'] .sea::before{opacity:.18}
+.aero[data-mode='dark'] .sea::after{background:radial-gradient(60% 90% at 25% 120%,rgba(60,240,200,.18),transparent 70%),radial-gradient(50% 80% at 80% 120%,rgba(110,120,255,.2),transparent 70%)}
+.aero .rays{position:absolute;left:-30%;right:-30%;top:-10%;height:110%;transform-origin:50% 0;
+  background:repeating-conic-gradient(from 160deg at 50% -8%,transparent 0deg,rgba(255,255,255,.26) 2deg,transparent 5deg,transparent 9deg,rgba(255,255,255,.14) 11deg,transparent 14deg);
+  -webkit-mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 45%,transparent 85%);mask:linear-gradient(180deg,#000 0,rgba(0,0,0,.5) 45%,transparent 85%);
+  filter:blur(3px);animation:aero-sway 16s ease-in-out infinite alternate}
+.aero[data-mode='dark'] .rays{opacity:.25}
+.aero .caustics{position:absolute;inset:0;opacity:.35;mix-blend-mode:overlay;
+  background:radial-gradient(28px 18px at 20% 30%,#fff,transparent 70%),radial-gradient(40px 22px at 70% 60%,#fff,transparent 70%),radial-gradient(22px 16px at 45% 80%,#fff,transparent 70%),radial-gradient(34px 20px at 90% 15%,#fff,transparent 70%);
+  background-size:260px 200px;filter:blur(2px);animation:aero-drift 40s linear infinite reverse}
+.aero[data-mode='dark'] .caustics{opacity:.08}
+.aero .sea span{position:absolute;bottom:-60px;width:var(--s);height:var(--s);border-radius:50%;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 9%,rgba(255,255,255,.28) 24%,rgba(255,255,255,.04) 62%,rgba(255,255,255,.4) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);animation:aero-rise var(--d) linear var(--dl) infinite}
+.aero[data-mode='dark'] .sea span{background:radial-gradient(circle at 32% 28%,rgba(200,250,255,.9) 0 9%,rgba(120,230,255,.18) 26%,rgba(120,230,255,.02) 62%,rgba(120,230,255,.45) 100%);
+  box-shadow:inset 0 0 0 1px rgba(140,235,255,.5),0 0 10px rgba(80,220,255,.45)}
+.aero .fish{position:absolute;left:0;width:56px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,40,80,.3));animation:aero-swim 38s linear infinite}
+.aero .fish.f1{top:30%;animation-delay:-6s}
+.aero .fish.f2{top:58%;width:40px;animation-duration:48s;animation-delay:-30s}
+.aero .fish.f3{top:16%;width:34px;animation-duration:56s;animation-delay:-18s}
+.aero[data-mode='dark'] .fish{opacity:.55;filter:drop-shadow(0 0 8px rgba(255,190,80,.5))}
+@keyframes aero-rise{0%{transform:translate(0,0)}25%{transform:translate(8px,-28vh)}50%{transform:translate(-6px,-56vh)}75%{transform:translate(7px,-84vh)}100%{transform:translate(0,-118vh)}}
+@keyframes aero-swim{0%{transform:translate(110vw,0) scaleX(1)}50%{transform:translate(-10vw,3vh) scaleX(1)}50.01%{transform:translate(-10vw,3vh) scaleX(-1)}100%{transform:translate(110vw,0) scaleX(-1)}}
+@keyframes aero-sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes aero-drift{from{background-position:0 0}to{background-position:420px 0}}
+/* reduced motion: freeze the sea mid-scene (negative delays keep bubbles spread out) */
+@media (prefers-reduced-motion:reduce){
+  .aero .sea span,.aero .fish,.aero .rays,.aero .sea::before,.aero .caustics{animation-duration:var(--d,40s)!important;animation-play-state:paused!important}
+}
+
+/* ---------- glass ---------- */
+.aero .bar{position:relative;background:var(--sheen),rgba(255,255,255,.12);border-bottom:1px solid var(--glass-line);
+  box-shadow:0 4px 18px rgba(0,50,95,.18);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.aero[data-mode='dark'] .bar{background:var(--sheen),rgba(4,30,55,.45)}
+.aero .logo{font:700 26px/1 var(--sans);letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 10px rgba(255,255,255,.8)}
+.aero[data-mode='dark'] .logo{text-shadow:0 0 12px var(--glow)}
+.aero .orb{width:36px;height:36px;font:700 17px/1 var(--sans);color:#fff;text-shadow:0 1px 2px #03365f;border:1px solid #0a3d6b;
+  background:radial-gradient(ellipse 72% 46% at 50% 22%,rgba(255,255,255,.95),rgba(255,255,255,.12) 72%,transparent 73%),radial-gradient(circle at 50% 115%,#8af6ff 0,#21a3e6 42%,#0a4f92 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.55),0 0 16px var(--glow)}
+.aero .tabs{gap:6px;font:400 14px/1 var(--sans);text-transform:none}
+.aero .tabs a,.aero .btn,.aero .bar2 .nav button,.aero .mode{color:var(--ink);border:1px solid var(--glass-line);border-radius:999px;
+  background:var(--sheen),rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 2px 6px rgba(0,50,95,.2);transition:box-shadow .15s,background-color .15s}
+.aero .tabs a{padding:7px 15px}
+.aero .tabs a:hover,.aero .btn:hover,.aero .bar2 .nav button:hover:not(:disabled),.aero .mode:hover{color:#fff;background:var(--aqua);border-color:#0f7cc0;text-shadow:0 1px 1px rgba(0,50,100,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 14px var(--glow)}
+.aero .btn{padding:8px 16px;font:400 14px/1.2 var(--sans);text-transform:none;letter-spacing:0}
+.aero .btn.hot{color:#fff;background:var(--green);border-color:#2f7d14;text-shadow:0 1px 1px rgba(20,70,0,.6)}
+.aero .btn.hot:hover{background:var(--green);filter:brightness(1.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 0 16px rgba(155,225,93,.9)}
+.aero .mode{position:relative;width:34px;height:34px;margin-left:6px;padding:0}
+.aero .mode i{position:absolute;inset:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fffbe0,#ffd21f 55%,#f39c00);box-shadow:0 0 10px rgba(255,210,31,.9)}
+.aero[data-mode='dark'] .mode i{background:transparent;box-shadow:inset -5px -3px 0 0 #e9f7ff;transform:rotate(-20deg);filter:drop-shadow(0 0 4px var(--glow))}
+
+.aero .win{position:relative;border-radius:14px;overflow:hidden;background:var(--glass);border:1px solid var(--glass-line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9),var(--glass-shadow);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.aero[data-mode='dark'] .win{box-shadow:inset 0 1px 0 rgba(160,235,255,.35),var(--glass-shadow)}
+.aero .titlebar{gap:5px;padding:6px 8px 6px 12px;font:400 13px/1.2 var(--sans);text-transform:none;letter-spacing:0;color:var(--ink);
+  background:var(--streaks),var(--sheen);border-bottom:1px solid var(--glass-line);text-shadow:0 0 8px rgba(255,255,255,.95)}
+.aero[data-mode='dark'] .titlebar{text-shadow:0 0 8px rgba(80,220,255,.7)}
+.aero .titlebar i{width:22px;height:15px;border-radius:4px;border:1px solid rgba(10,60,100,.45);background:var(--sheen),rgba(255,255,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.aero .titlebar i:last-of-type{width:36px;border-color:#7c1a10;background:linear-gradient(180deg,#ffd2c8 0,#f0705a 48%,#c62f1a 50%,#e8563c 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 8px rgba(255,90,60,.5)}
+.aero .titlebar h2{font-weight:400}
+
+.aero .screen{margin:10px;border-radius:10px;border:1px solid rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(0,40,80,.4)}
+.aero .screen::after{background:linear-gradient(168deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.07) 34%,transparent 34.2%)}
+.aero .scene .ttl{font:700 clamp(28px,2.8vw,52px)/1 var(--sans);letter-spacing:-.02em;color:#fff;text-shadow:0 2px 10px rgba(0,30,60,.7),0 0 24px rgba(120,220,255,.5)}
+.aero .caption{padding:0 10px 10px}
+
+.aero .intro h1{font:700 clamp(48px,4.6vw,90px)/.95 var(--sans);letter-spacing:-.035em;
+  background:linear-gradient(180deg,#5cc8f7 0,#1477c4 50%,#0a5aa0 51%,#2a95db 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 10px rgba(0,60,120,.3))}
+.aero[data-mode='dark'] .intro h1{background:linear-gradient(180deg,#ffffff 0,#bff1ff 50%,#6fd8f6 51%,#c9f4ff 100%);-webkit-background-clip:text;background-clip:text;
+  filter:drop-shadow(0 0 14px rgba(80,220,255,.6))}
+.aero .intro .role{font-size:clamp(16px,1.2vw,19px);color:var(--link)}
+.aero .intro p{font-size:15px;color:var(--ink2)}
+.aero .intro b{color:var(--ink)}
+
+.aero .bar2 .nav{gap:6px;font:400 13px var(--sans)}
+.aero .bar2 .nav button{width:28px;height:24px;color:var(--ink)}
+.aero .bar2 .nav a{color:var(--link)}
+.aero .bar2 .nav a:hover{text-decoration:underline}
+.aero .track{padding:12px 14px 10px}
+.aero .tile .sq{border-radius:14px;border:1px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,40,80,.3);transition:box-shadow .2s}
+.aero .tile .sq::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(165deg,rgba(255,255,255,.45) 0,rgba(255,255,255,.1) 38%,transparent 38.3%)}
+.aero .tile.on .sq,.aero .tile:hover .sq{box-shadow:0 0 0 3px #fff,0 0 22px var(--glow)}
+.aero .tile h3{font:700 14px/1.3 var(--sans);text-transform:none;color:var(--ink)}
+.aero .tile.on h3{color:var(--link)}
+.aero .tile span{font-size:12px;color:var(--ink2)}
+
+.aero .status{font-size:12px;color:var(--ink);background:var(--sheen),rgba(255,255,255,.12);border-top:1px solid var(--glass-line);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.aero[data-mode='dark'] .status{background:var(--sheen),rgba(4,30,55,.45)}
+.aero .status a{color:var(--ink)}
+.aero .status a:hover{color:var(--link);text-decoration:underline}
+
+@media (max-width:760px){
+  .aero .tabs{gap:3px;font-size:12px}
+  .aero .tabs a{padding:6px 8px}
+  .aero .mode{width:30px;height:30px;margin-left:2px}
+  .aero .mode i{inset:8px}
+  .aero .intro h1{font-size:44px}
+  .aero .btn{padding:6px 11px;font-size:13px}
+  .aero .screen{margin:6px}
+  .aero .fish{width:40px}
+}

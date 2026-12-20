@@ -1,62 +1,94 @@
-/* Design lab: two Y2K materials on one modern layout (see components/lab/Y2kLanding.astro). */
+/* Design lab: Y2K landings (components/lab/Y2kLanding.astro).
+   Shared structure + the "launcher" material. The aero material is in lab-aero.css.
+   One screen, no page scroll: header, a 1fr stage (viewer | intro), the tile rail, a status bar. */
 
 /* ---------- shared structure ---------- */
-.y2{--gap:clamp(12px,1.4vw,20px);--px:'Silkscreen','Courier New',monospace;
+.y2{--gap:clamp(10px,1.2vw,18px);--px:'Silkscreen','Courier New',monospace;
   --sans:Verdana,Tahoma,'DejaVu Sans',Geneva,sans-serif;
-  min-height:100vh;font:400 15px/1.55 var(--sans);letter-spacing:-.01em}
-.y2 .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px max(var(--pad),calc((100% - 1680px) / 2 + var(--pad)))}
+  --tile:clamp(84px,calc(17vh - 20px),210px);
+  position:relative;isolation:isolate;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
+  font:400 15px/1.5 var(--sans);letter-spacing:-.01em}
+.y2 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(var(--pad),calc((100% - 1680px) / 2 + var(--pad)))}
 .y2 .logo{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--sans);letter-spacing:-1px}
-.y2 .orb{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:700 15px/1 var(--px)}
-.y2 .tabs{display:flex;gap:3px;flex-wrap:wrap;font:11px var(--px);text-transform:uppercase}
+.y2 .orb{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 15px/1 var(--px)}
+.y2 .tabs{display:flex;align-items:center;gap:3px;font:11px var(--px);text-transform:uppercase}
 .y2 .tabs a{padding:7px 12px 6px}
-.y2 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,30%);grid-template-areas:'viewer intro' 'rail rail';gap:var(--gap);
-  max-width:1680px;margin:0 auto;padding:var(--gap) var(--pad)}
-.y2 .grid>*{min-width:0}
-.y2 .viewer{grid-area:viewer}
+
+.y2 .grid{flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:var(--gap) var(--pad);
+  display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,27vw,440px);grid-template-rows:minmax(0,1fr) auto;
+  grid-template-areas:'viewer intro' 'rail rail';gap:var(--gap)}
+.y2 .grid>*{min-width:0;min-height:0}
+.y2 .viewer{grid-area:viewer;display:flex;flex-direction:column}
 .y2 .intro{grid-area:intro;display:flex;flex-direction:column}
-.y2 .rail{grid-area:rail;--per:6}
-.y2 .titlebar{display:flex;align-items:center;gap:6px;padding:5px 10px 4px;font:11px var(--px);text-transform:uppercase;letter-spacing:.04em}
+.y2 .rail{grid-area:rail}
+
+.y2 .titlebar{flex:none;display:flex;align-items:center;gap:6px;padding:5px 10px 4px;font:11px var(--px);text-transform:uppercase;letter-spacing:.04em}
 .y2 .titlebar>span,.y2 .titlebar>h2{flex:1;font:inherit;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.y2 .titlebar i{width:11px;height:11px;border-radius:50%}
-.y2 .screen{position:relative;aspect-ratio:16/9;margin:8px;overflow:hidden;background:var(--c);transition:background-color .4s}
+.y2 .titlebar i{flex:none;width:11px;height:11px;border-radius:50%}
+
+/* the screen fills whatever height is left; media covers it */
+.y2 .screen{position:relative;flex:1;min-height:0;margin:8px;overflow:hidden;background:var(--c);transition:background-color .4s}
 .y2 .screen::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none}
 .y2 .scene .media{inset:0;left:0;right:0;top:0;aspect-ratio:auto;box-shadow:none}
-.y2 .scene .vik{right:1%;bottom:0;height:78%}
-.y2 .scene .ttl{top:auto;bottom:14px;left:16px;transform:none;font:700 clamp(28px,2.6vw,48px)/1 var(--sans);letter-spacing:-.04em;z-index:1}
+.y2 .scene .vik{right:1%;bottom:0;height:80%}
+.y2 .scene .ttl{top:auto;bottom:14px;left:16px;transform:none;font:700 clamp(26px,2.6vw,48px)/1 var(--sans);letter-spacing:-.04em;z-index:1}
 .y2 .screen .cover{position:absolute;inset:0;z-index:2}
-.y2 .caption{display:flex;justify-content:flex-end;padding:0 8px 8px}
-.y2 .intro .in{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px}
-.y2 .intro h1{font:700 clamp(48px,4.4vw,84px)/.95 var(--sans);letter-spacing:-.05em}
-.y2 .intro .role{font-size:17px;line-height:1.4}
+.y2 .caption{flex:none;display:flex;justify-content:flex-end;padding:0 8px 8px}
+
+.y2 .intro .in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:clamp(14px,1.6vw,22px)}
+.y2 .intro h1{font:700 clamp(44px,4.2vw,84px)/.95 var(--sans);letter-spacing:-.05em}
+.y2 .intro .role{font-size:clamp(15px,1.1vw,18px);line-height:1.4}
 .y2 .intro p{font-size:14px}
-.y2 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:8px}
+.y2 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
 .y2 .btn{display:inline-block;padding:7px 12px 6px;font:11px/1.2 var(--px);text-transform:uppercase;letter-spacing:.03em}
+
 .y2 .bar2 .nav{display:flex;align-items:center;gap:6px;text-transform:none}
 .y2 .bar2 .nav button{width:24px;height:20px;font:12px/1 var(--sans)}
 .y2 .bar2 .nav button:disabled{opacity:.35;cursor:default}
 .y2 .rail.static .nav button,.y2 .rail.static .count{display:none}
-.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));column-gap:var(--gap);
-  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:12px}
+.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:var(--tile);column-gap:var(--gap);
+  overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 12px 8px}
 .y2 .track::-webkit-scrollbar{display:none}
 .y2 .track>*{scroll-snap-align:start}
 .y2 .tile .sq::after{display:none}
 .y2 .tile .sq img{filter:saturate(.55) brightness(.8);mix-blend-mode:normal}
 .y2 .tile.on .sq img,.y2 .tile:hover .sq img{filter:none}
-.y2 .tile h3{margin-top:8px;font:12px/1.3 var(--px);text-transform:uppercase}
-.y2 .tile span{font-size:12px}
-.y2 .foot{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:center;padding:18px var(--pad) 32px;font-size:12px}
+.y2 .tile .sq pre{font-size:9px}
+.y2 .tile h3{margin-top:6px;font:11px/1.3 var(--px);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.y2 .tile span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.y2 .status{flex:none;display:flex;flex-wrap:wrap;gap:4px 22px;justify-content:center;padding:5px var(--pad);font-size:11px}
+
+/* tablet: narrower intro */
 @media (max-width:1100px){
-  .y2 .grid{grid-template-columns:1fr;grid-template-areas:'viewer' 'intro' 'rail'}
-  .y2 .rail{--per:4}
+  .y2 .grid{grid-template-columns:minmax(0,1fr) 260px}
+  .y2 .intro .blurb{display:none}
 }
-@media (max-width:700px){
-  .y2 .bar{flex-direction:column;align-items:flex-start;gap:10px}
-  .y2 .tabs a{padding:6px 9px 5px}
-  .y2 .grid{grid-template-areas:'intro' 'viewer' 'rail';padding-inline:12px}
+/* phone: intro, viewer, rail stacked, still one screen */
+@media (max-width:760px){
+  .y2{--tile:clamp(76px,calc(14vh - 6px),120px);font-size:14px}
+  .y2 .bar{gap:10px;padding:8px 12px}
+  .y2 .logo .lt{display:none}
+  .y2 .tabs{gap:2px;font-size:10px}
+  .y2 .tabs a{padding:6px 7px 5px}
+  .y2 .grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'intro' 'viewer' 'rail';padding:8px 10px;gap:8px}
+  .y2 .intro .titlebar{display:none}
+  .y2 .intro .in{gap:6px;padding:12px 14px;overflow:visible}
+  .y2 .intro h1{font-size:40px}
+  .y2 .intro .role{font-size:14px}
+  .y2 .btns{padding-top:2px}
+  .y2 .btn{padding:6px 9px 5px;font-size:10px}
   .y2 .screen{margin:6px}
   .y2 .scene .ttl{font-size:24px;bottom:10px;left:10px}
-  .y2 .intro h1{font-size:52px}
-  .y2 .rail{--per:2}
+  .y2 .caption{padding:0 6px 6px}
+  .y2 .track{padding:8px 10px 6px}
+  .y2 .tile span{display:none}
+  .y2 .status{display:none}
+}
+/* very short windows (landscape phones): let the page scroll rather than crush it */
+@media (max-height:520px){
+  .y2{height:auto;min-height:100vh;overflow:visible}
+  .y2 .viewer{min-height:300px}
 }
 
 /* ---------- B: launcher (dark chrome, orange) ---------- */
@@ -89,46 +121,5 @@
 .launcher .tile h3{color:#cfd3da}
 .launcher .tile.on h3{color:#ffa63d}
 .launcher .tile span{color:#8a909c}
-.launcher .foot{color:#8a909c}
-.launcher .foot a{color:#ffa63d}
-
-/* ---------- C: aero (brushed silver, glossy aqua) ---------- */
-.aero{color:#1f2a36;background:#cfd8e0;
-  background-image:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0) 380px),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 1px,rgba(0,0,0,.025) 1px 3px),
-    radial-gradient(1200px 600px at 85% -10%,#9fd8ff 0,transparent 60%),linear-gradient(180deg,#e9eef2,#b9c4ce);
-  --sans:'Lucida Grande','Lucida Sans Unicode',Tahoma,Verdana,'DejaVu Sans',sans-serif;
-  --aq:linear-gradient(180deg,#cdeeff 0,#6cc4f5 48%,#2a93dd 50%,#56b8f0 100%);
-  --sv:linear-gradient(180deg,#ffffff 0,#eef1f4 48%,#d9dee4 50%,#eceff2 100%)}
-.aero ::selection{background:#2a93dd;color:#fff}
-.aero .bar{background:linear-gradient(180deg,#f7f8f9 0,#d7dce1 100%);border-bottom:1px solid #8c98a4;box-shadow:inset 0 -1px 0 #fff,0 2px 8px rgba(30,50,70,.12)}
-.aero .logo{color:#1f2a36;text-shadow:0 1px 0 #fff}
-.aero .orb{color:#fff;background:radial-gradient(circle at 35% 25%,#fff 0,#bfe8ff 15%,#3aa6ee 45%,#0b5ea8 90%);border:1px solid #0b4f8c;box-shadow:inset 0 -4px 8px rgba(0,30,80,.35),0 2px 6px rgba(0,60,120,.35);text-shadow:0 1px 1px #063a6a}
-.aero .tabs a,.aero .btn,.aero .bar2 .nav button{color:#24313d;border:1px solid #8c98a4;border-radius:999px;background:var(--sv);box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(30,50,70,.15)}
-.aero .tabs a:hover,.aero .btn:hover,.aero .bar2 .nav button:hover:not(:disabled),.aero .btn.hot{color:#fff;border-color:#1b6fb3;background:var(--aq);text-shadow:0 1px 1px rgba(0,50,100,.5)}
-.aero .btn.hot:hover{filter:brightness(1.08)}
-.aero .win{border-radius:10px;overflow:hidden;background:rgba(255,255,255,.62);border:1px solid rgba(110,125,140,.55);
-  box-shadow:inset 0 1px 0 #fff,0 12px 30px rgba(30,50,70,.18);backdrop-filter:blur(8px)}
-.aero .titlebar{color:#3b4855;background:linear-gradient(180deg,#f4f6f8,#d3d9df);border-bottom:1px solid #a4afba;text-shadow:0 1px 0 #fff}
-.aero .titlebar i{order:-1;background:radial-gradient(circle at 40% 35%,#fff 0,#c7ced6 40%,#8e98a3 100%);border:1px solid #7a8591}
-.aero .titlebar i:first-of-type{background:radial-gradient(circle at 40% 35%,#ffd9d2 0,#ff5f4a 45%,#b8261a 100%);border-color:#9c2418}
-.aero .titlebar i:nth-of-type(2){background:radial-gradient(circle at 40% 35%,#fff1c9 0,#ffbd2e 45%,#c08300 100%);border-color:#a37000}
-.aero .titlebar i:nth-of-type(3){background:radial-gradient(circle at 40% 35%,#ddffd6 0,#46c93a 45%,#1f8a14 100%);border-color:#1f7a14}
-.aero .screen{border-radius:6px;border:1px solid #5d6976;box-shadow:0 2px 8px rgba(0,0,0,.25)}
-.aero .screen::after{background:linear-gradient(170deg,rgba(255,255,255,.28) 0,rgba(255,255,255,.06) 38%,transparent 38.2%)}
-.aero .scene .ttl{color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.55)}
-.aero .intro h1{color:#13324f;background:linear-gradient(180deg,#5fb6ee 0,#1d6fb8 50%,#0d4a85 51%,#2a7fc6 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #fff)}
-.aero .intro .role{color:#1b5d99}
-.aero .intro b{color:#0f1d2a}
-.aero .bar2 .nav a{color:#1b6fb3}
-.aero .bar2 .nav a:hover{text-decoration:underline}
-.aero .track{padding:16px}
-.aero .tile .sq{border-radius:8px;border:1px solid #6d7a87;box-shadow:0 3px 8px rgba(30,50,70,.2)}
-.aero .tile .sq::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;background:linear-gradient(170deg,rgba(255,255,255,.4) 0,rgba(255,255,255,.08) 40%,transparent 40.2%)}
-.aero .tile.on .sq,.aero .tile:hover .sq{border-color:#1b6fb3;box-shadow:0 0 0 3px rgba(58,166,238,.55),0 6px 14px rgba(30,50,70,.25)}
-.aero .tile h3{color:#24313d}
-.aero .tile.on h3{color:#1b6fb3}
-.aero .tile span{color:#5d6976}
-.aero .foot{color:#5d6976}
-.aero .foot a{color:#1b6fb3}
-.aero :focus-visible{outline:2px solid #1b6fb3;outline-offset:2px}
+.launcher .status{color:#8a909c;background:linear-gradient(180deg,#3a3f49,#23262d);border-top:1px solid #000;box-shadow:inset 0 1px 0 #4a505c}
+.launcher .status a{color:#ffa63d}

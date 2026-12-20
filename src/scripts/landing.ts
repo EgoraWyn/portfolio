@@ -17,8 +17,9 @@ if (rail && field) {
   const desktop = matchMedia('(min-width: 961px)');
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
-  const perView = () => parseInt(getComputedStyle(rail).getPropertyValue('--per')) || 4;
   const step = () => tiles[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 16);
+  // Tiles that fit in the track, measured, so CSS can size tiles any way it likes.
+  const perView = () => Math.max(1, Math.round((track.clientWidth + 1) / step()));
 
   const update = () => {
     const per = perView();
