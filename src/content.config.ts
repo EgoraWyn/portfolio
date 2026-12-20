@@ -41,6 +41,8 @@ const projects = defineCollection({
       summary: z.string(),
       /** Landing info panel: short tech / systems lines, taken from the project page. */
       tech: z.array(z.string()).default([]),
+      /** Landing info panel: a short real snippet that shows the architecture. Falls back to `code`. */
+      panelCode: z.string().optional(),
       /** Band facts list. `todo: true` facts only render in dev. */
       facts: z
         .array(

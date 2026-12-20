@@ -1,27 +1,23 @@
 ---
-/* Per-project tech panel for the landing: stack chips and what's technically in it.
-   One is rendered per project; src/scripts/landing.ts shows the hovered one ([data-info]). */
+/* Landing side panel for one project: title, role, summary, stack chips, the systems in it,
+   a short real code snippet and the links. One is rendered per project;
+   src/scripts/landing.ts shows the active one ([data-info]). */
+import Code from './Code.astro';
 import { projectHref, projectStack, type Project } from '../lib/content';
 
 interface Props {
   project: Project;
   /** Index of the project's tile; the panel shows while that tile is active. */
   i: number;
-  /** Full panel (title, role, buttons) for the lab launcher; compact = chips and lines only. */
-  full?: boolean;
-  class?: string;
 }
-const { project: p, i, full = false, class: cls } = Astro.props;
+const { project: p, i } = Astro.props;
 const stack = projectStack(p);
-const href = projectHref(p);
+const code = p.data.panelCode ?? p.data.code;
 ---
-<div class:list={['pinfo', cls]} data-info={i} hidden={i !== 0}>
-  {full && (
-    <>
-      <h2><span>{p.data.title}</span></h2>
-      <p class="prole">{p.data.work.role}</p>
-    </>
-  )}
+<div class="pinfo" data-info={i} hidden={i !== 0}>
+  <h2><span>{p.data.title}</span></h2>
+  <p class="prole">{p.data.work.role}</p>
+  <p class="psum">{p.data.summary}</p>
   {stack.length > 0 && (
     <ul class="chips" aria-label="Stack">
       {stack.map((s) => <li>{s}</li>)}
@@ -32,16 +28,15 @@ const href = projectHref(p);
       {p.data.tech.map((t) => <li>{t}</li>)}
     </ul>
   )}
-  {full && (
-    <div class="btns">
-      {p.data.external ? (
-        <a class="btn hot" href={p.data.link.url}>{p.data.link.label}</a>
-      ) : (
-        <>
-          <a class="btn hot" href={href}>Read about {p.data.title}</a>
-          <a class="btn" href={p.data.link.url}>{p.data.link.label}</a>
-        </>
-      )}
-    </div>
-  )}
+  {code && <Code code={code} class="pcode" style={`--cd:${p.data.dark}`} />}
+  <div class="btns">
+    {p.data.external ? (
+      <a class="btn hot" href={p.data.link.url}>{p.data.link.label}</a>
+    ) : (
+      <>
+        <a class="btn hot" href={projectHref(p)}>Read about {p.data.title}</a>
+        <a class="btn" href={p.data.link.url}>{p.data.link.label}</a>
+      </>
+    )}
+  </div>
 </div>

@@ -10,23 +10,37 @@ function trackErrors(page: Page) {
   return errors;
 }
 
-test('landing renders headline, tiles and the first project scene', async ({ page }) => {
+const panel = '.intro .pinfo:visible h2';
+
+test('landing renders the name, pitch, tiles and the first project', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('game programmer');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Egora');
+  await expect(page.locator('.who')).toContainText('spring 2027 internship');
   await expect(page.locator('#rail .tile')).toHaveCount(7);
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
+  await expect(page.locator(panel)).toHaveText('Limbival');
+  await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('Strategy pattern');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
+  await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
 });
 
-test('hovering another tile swaps the right-hand panel', async ({ page }) => {
+test('one screen with no page scroll on desktop', async ({ page }) => {
+  for (const [width, height] of [[1920, 1080], [1440, 900], [1280, 720]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  }
+});
+
+test('hovering another tile swaps the viewer and the project panel', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  const before = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
+  const before = await page.locator('#y2').evaluate((el) => getComputedStyle(el).getPropertyValue('--pc'));
   await page.locator('#rail .tile').nth(2).hover();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Do You Even Love Me');
-  await expect(page.locator('#tag2')).toHaveAttribute('href', 'https://egora.itch.io/do-you-even-love-me');
+  await expect(page.locator(panel)).toHaveText('Do You Even Love Me');
+  await expect(page.locator('.intro .pinfo:visible a.btn').nth(1)).toHaveAttribute('href', 'https://egora.itch.io/do-you-even-love-me');
   await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/do-you-even-love-me/');
-  const after = await page.locator('#field').evaluate((el) => getComputedStyle(el).getPropertyValue('--c'));
+  await expect(page.locator('#tag')).toHaveText('Jam game — browser multiplayer');
+  const after = await page.locator('#y2').evaluate((el) => getComputedStyle(el).getPropertyValue('--pc'));
   expect(after).not.toBe(before);
 });
 
@@ -34,44 +48,32 @@ test('arrows beside the media and the keyboard step through projects', async ({ 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   await page.locator('#field .fnext').click();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Car Driving Project');
+  await expect(page.locator(panel)).toHaveText('Car Driving Project');
   await expect(page.locator('#rail .tile').nth(1)).toHaveClass(/\bon\b/);
   await page.locator('#field .fprev').click();
   await page.locator('#field .fprev').click();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Unity Auto Reload');
+  await expect(page.locator(panel)).toHaveText('Unity Auto Reload');
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
+  await expect(page.locator(panel)).toHaveText('Limbival');
 });
 
-test('the Y2K skin shows the hovered project\'s tech panel', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto('/?skin=y2k');
+test('inner pages use the Y2K skin; the aero lab page swaps its panel', async ({ page }) => {
+  await page.goto('/work/');
   await expect(page.locator('html')).toHaveAttribute('data-skin', 'y2k');
-  await expect(page.locator('#field .pinfo:visible')).toHaveCount(1);
-  await page.locator('#rail .tile').nth(1).hover();
-  await expect(page.locator('#field .pinfo:visible .chips')).toContainText('Burst');
-});
-
-test('lab pages ignore the session skin and swap the project panel', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto('/?skin=y2k');
-  for (const path of ['/lab/y2k/', '/lab/aero/']) {
-    await page.goto(path);
-    await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
-    const doc = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-    expect(doc).toBeLessThanOrEqual(0);
-    await page.locator('#rail .tile').nth(2).hover();
-    await expect(page.locator('.intro .pinfo:visible h2')).toHaveText('Do You Even Love Me');
-  }
+  await page.goto('/lab/aero/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
+  await page.locator('#rail .tile').nth(2).hover();
+  await expect(page.locator(panel)).toHaveText('Do You Even Love Me');
 });
 
-test('rail pagination moves to the next page of tiles', async ({ page }) => {
-  await page.setViewportSize({ width: 1920, height: 1080 });
+test('phones show the trailer and its panel without the rail; arrows change project', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await expect(page.locator('#rail .count')).toHaveText('1–4 of 7');
-  await page.locator('#rail .next').click();
-  await expect(page.locator('#rail .count')).toHaveText('4–7 of 7');
-  await expect(page.locator('#rail .prev')).toBeEnabled();
+  await expect(page.locator('#rail')).toBeHidden();
+  await expect(page.locator(panel)).toHaveText('Limbival');
+  await page.locator('#field .fnext').click();
+  await expect(page.locator(panel)).toHaveText('Car Driving Project');
 });
 
 test('every internal link on every page returns 200', async ({ page, request, baseURL }) => {
@@ -173,7 +175,7 @@ test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   await page.locator('#rail .tile').nth(3).focus();
-  await expect(page.locator('.scene.on .ttl')).toHaveText('Send Help');
+  await expect(page.locator(panel)).toHaveText('Send Help');
   const outline = await page.locator('#rail .tile').nth(3).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });

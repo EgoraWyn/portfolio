@@ -1,23 +1,19 @@
 ---
-/* Design lab: Y2K landing with a modern layout. Same DOM hooks as the real
+/* The landing page: a one-screen Y2K "launcher". theme="aero" is a design-lab variant at /lab/aero/. Same DOM hooks as the real
    landing (#rail, #field, .scene, #tag, #cover, [data-info]) so src/scripts/landing.ts drives it.
    The right-hand panel shows the hovered project's stack and tech (ProjectInfo).
    `theme` picks the material: "launcher" (dark chrome) or "aero" (underwater Frutiger Aero, light and dark).
    The page is locked to the viewport height: nothing scrolls except the tile rail. */
 import { Picture, getImage } from 'astro:assets';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Trailer from '../Trailer.astro';
-import Code from '../Code.astro';
-import ProjectInfo from '../ProjectInfo.astro';
-import viktor from '../../assets/img/viktor.png';
-import seaDay from '../../assets/lab/sea-day.jpg';
-import seaNight from '../../assets/lab/sea-night.jpg';
-import { getProjects, projectHref } from '../../lib/content';
-import { CV_EN, EMAIL, LINKS } from '../../lib/site';
-import '../../styles/lab-y2k.css';
-import '@fontsource/selawik/400.css';
-import '@fontsource/selawik/700.css';
-import '../../styles/lab-aero.css';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Trailer from './Trailer.astro';
+import Code from './Code.astro';
+import ProjectInfo from './ProjectInfo.astro';
+import seaDay from '../assets/lab/sea-day.jpg';
+import seaNight from '../assets/lab/sea-night.jpg';
+import { getProjects, projectHref } from '../lib/content';
+import { CV_EN, EMAIL, LINKS } from '../lib/site';
+import '../styles/launcher.css';
 
 interface Props {
   theme: 'launcher' | 'aero';
@@ -40,8 +36,8 @@ const bgVars =
     : undefined;
 ---
 <BaseLayout chrome={false} skinnable={false}>
-  <meta slot="head" name="robots" content="noindex" />
-  <div class:list={['y2', theme]} id="y2" style={bgVars}>
+  {theme === 'aero' && <meta slot="head" name="robots" content="noindex" />}
+  <div class:list={['y2', theme]} id="y2" style={[`--pc:${first.data.color}`, bgVars].filter(Boolean).join(';')}>
     {theme === 'aero' && (
       <>
         <script is:inline>
@@ -55,7 +51,7 @@ const bgVars =
       </>
     )}
     <header class="bar">
-      <h1 class="logo"><a href="/"><span class="orb" aria-hidden="true">E</span><span class="lt">Egora</span></a></h1>
+      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span><h1 class="lt">Egora</h1></a>
       <p class="who">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
       <nav class="tabs" aria-label="Main">
         {nav.map(([href, label]) => <a href={href}>{label}</a>)}
@@ -69,7 +65,7 @@ const bgVars =
         <div class="screen" id="field" style={`--c:${first.data.color}`}>
           <div aria-hidden="true">
             {projects.map((p, i) => (
-              <div class:list={['scene', { on: i === 0, cut: p.data.panel === 'cutout' }]}>
+              <div class:list={['scene', { on: i === 0 }]}>
                 <div class="media">
                   {p.data.bandMedia === 'video' ? (
                     <Trailer label="" />
@@ -79,11 +75,6 @@ const bgVars =
                     <Picture src={p.data.wide} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes="(max-width: 960px) 94vw, 62vw" alt="" style={`object-position:${p.data.pos}`} loading={i === 0 ? 'eager' : 'lazy'} />
                   ) : null}
                 </div>
-                {p.data.panel === 'cutout' && <div class="vikbg"></div>}
-                {p.data.panel === 'cutout' && (
-                  <Picture src={viktor} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 960px) 30vw, 18vw" alt="" class="vik" loading="eager" />
-                )}
-                <div class="ttl">{p.data.title}</div>
               </div>
             ))}
           </div>
@@ -96,7 +87,7 @@ const bgVars =
       <aside class="intro win" aria-label="Project details">
         <div class="titlebar" aria-hidden="true">{projects.map((p, i) => <span data-info={i} hidden={i !== 0}>{p.id}.exe</span>)}<i></i><i></i><i></i></div>
         <div class="in">
-          {projects.map((p, i) => <ProjectInfo project={p} i={i} full />)}
+          {projects.map((p, i) => <ProjectInfo project={p} i={i} />)}
         </div>
       </aside>
 
@@ -117,8 +108,6 @@ const bgVars =
               href={projectHref(p)}
               data-color={p.data.color}
               data-tag={p.data.tag}
-              data-link-label={p.data.link.label}
-              data-link-url={p.data.link.url}
               data-title={p.data.title}
             >
               <div class="sq" style={`--c:${p.data.color}`}>
@@ -138,6 +127,7 @@ const bgVars =
 
     <footer class="foot status">
       <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <a href={LINKS.github}>GitHub ↗</a>
       <a href={LINKS.itch}>itch.io ↗</a>
       <a href={LINKS.linkedin}>LinkedIn ↗</a>
       <a href={LINKS.steam}>Steam ↗</a>
@@ -151,7 +141,7 @@ const bgVars =
   </div>
 </BaseLayout>
 
-<script src="../../scripts/landing.ts"></script>
+<script src="../scripts/landing.ts"></script>
 <script>
   const root = document.getElementById('y2');
   const btn = document.getElementById('mode');

@@ -38,6 +38,15 @@ tech:
   - 'The whole horde drawn with one RenderMeshIndirect call'
   - 'Spawn waves sent as a seed: 1,000 enemies in under 100 bytes'
   - 'Host-authoritative car over Steam with Mirror'
+panelCode: |-
+  [BurstCompile]
+  internal struct HordeMoveJob : IJobParallelFor
+  {
+      [ReadOnly] public NativeArray<int> Active;
+      [ReadOnly] public NativeArray<byte> Kind;
+      [NativeDisableParallelForRestriction] public NativeArray<float2> Pos;
+      [NativeDisableParallelForRestriction] public NativeArray<float2> Vel;
+      public HordeGridView Grid;
 ---
 import { Picture } from 'astro:assets';
 import atlas from '../../assets/img/horde-atlas.jpg';

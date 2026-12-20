@@ -1,7 +1,7 @@
-// Landing: tile rail with ←/→ pagination, hover/focus swaps the right-hand field,
-// and the field title is vertically aligned to the middle line of the tiles.
-// Optional: #tag2 (project link), [data-info="i"] panels shown for the active project,
-// and .fprev/.fnext arrows beside the media that step through projects.
+// Landing (components/Launcher.astro): tile rail with ←/→ paging; hovering or focusing a tile
+// makes it the active project: the viewer scene (#field .scene), the title-bar tag (#tag),
+// the project panel ([data-info="i"]), the cover link and the --pc colour all follow.
+// .fprev/.fnext beside the media and the arrow keys step through projects.
 
 const rail = document.getElementById('rail');
 const field = document.getElementById('field');
@@ -14,13 +14,11 @@ if (rail && field) {
   const prev = rail.querySelector<HTMLButtonElement>('.prev')!;
   const next = rail.querySelector<HTMLButtonElement>('.next')!;
   const tag = document.getElementById('tag')!;
-  const tag2 = document.getElementById('tag2') as HTMLAnchorElement | null;
   const infos = [...document.querySelectorAll<HTMLElement>('[data-info]')];
   const fprev = field.querySelector<HTMLButtonElement>('.fprev');
   const fnext = field.querySelector<HTMLButtonElement>('.fnext');
   let current = Math.max(0, tiles.findIndex((t) => t.classList.contains('on')));
   const cover = document.getElementById('cover') as HTMLAnchorElement;
-  const desktop = matchMedia('(min-width: 961px)');
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   const step = () => tiles[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 16);
@@ -37,32 +35,18 @@ if (rail && field) {
     rail.classList.toggle('static', tiles.length <= per);
   };
 
-  const alignTitle = () => {
-    if (!desktop.matches) return;
-    const sq = tiles[0]?.querySelector('.sq');
-    if (!sq) return;
-    const r = sq.getBoundingClientRect(), f = field.getBoundingClientRect();
-    const mid = r.top + r.height / 2 - f.top;
-    field.style.setProperty('--ttlY', mid + 'px');
-    const t = field.querySelector<HTMLElement>('.scene.on .ttl');
-    field.style.setProperty('--lnkY', mid + (t ? t.offsetHeight / 2 : 32) + 14 + 'px');
-  };
-
   const activate = (i: number) => {
     const d = tiles[i].dataset;
     tiles.forEach((t, k) => t.classList.toggle('on', k === i));
     scenes.forEach((s, k) => s.classList.toggle('on', k === i));
     field.style.setProperty('--c', d.color!);
+    // Project colour for surrounding chrome (the launcher tints its viewer title bar with it).
+    (document.getElementById('y2') ?? document.documentElement).style.setProperty('--pc', d.color!);
     current = i;
     tag.textContent = d.tag!;
-    if (tag2) {
-      tag2.textContent = d.linkLabel!;
-      tag2.href = d.linkUrl!;
-    }
     infos.forEach((el) => (el.hidden = el.dataset.info !== String(i)));
     cover.setAttribute('href', tiles[i].getAttribute('href')!);
     cover.setAttribute('aria-label', `Open project: ${d.title}`);
-    requestAnimationFrame(alignTitle);
   };
 
   // Bring a tile into the rail's view without scrolling the page.
@@ -76,6 +60,13 @@ if (rail && field) {
     activate(i);
     reveal(i);
   };
+  // Swipe the media sideways to change project (phones have no tile rail).
+  let touchX = 0, touchY = 0;
+  field.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+  field.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
   fprev?.addEventListener('click', () => go(-1));
   fnext?.addEventListener('click', () => go(1));
 
@@ -107,8 +98,6 @@ if (rail && field) {
     if (e.key === 'ArrowRight') fnext ? go(1) : next.click();
     if (e.key === 'ArrowLeft') fprev ? go(-1) : prev.click();
   });
-  addEventListener('resize', () => { update(); alignTitle(); });
-  document.fonts.ready.then(alignTitle);
+  addEventListener('resize', update);
   update();
-  alignTitle();
 }

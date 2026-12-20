@@ -32,6 +32,14 @@ tech:
   - 'Join, cancel and retry flow over WebTorrent tracker signalling'
   - 'Host-run game state machine that validates client RPCs'
   - 'Made in 46 hours for GMTK Game Jam 2026'
+panelCode: |-
+  @rpc("any_peer", "call_remote", "reliable")
+  func _request_return_to_lobby() -> void:
+  	if not _is_host() or phase != Phase.SUCCEEDED:
+  		return
+  	var requesting_peer_id := multiplayer.get_remote_sender_id()
+  	if requesting_peer_id not in participant_peer_ids:
+  		return
 ---
 import { Picture } from 'astro:assets';
 import play from '../../assets/img/kiss-play.jpg';

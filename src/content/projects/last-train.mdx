@@ -33,6 +33,17 @@ tech:
   - 'Upgrade levels and costs in ScriptableObjects'
   - 'Random events as data, scheduled through an interface'
   - 'One production manager instead of an Update per wagon'
+panelCode: |-
+  for (int i = activeWagons.Count - 1; i >= 0; i--)
+  {
+      var wagon = activeWagons[i];
+      productionTimers[wagon] += Time.deltaTime;
+      if (productionTimers[wagon] >= wagon.GetProductionInterval())
+      {
+          wagon.ProcessProduction(productionTimers[wagon]);
+          productionTimers[wagon] = 0f;
+      }
+  }
 ---
 import { Picture } from 'astro:assets';
 import shot from '../../assets/img/train.jpg';

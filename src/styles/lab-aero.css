@@ -42,7 +42,7 @@
 .aero .bar{position:relative;background:var(--sheen),rgba(255,255,255,.12);border-bottom:1px solid var(--glass-line);
   box-shadow:0 4px 18px rgba(0,50,95,.18);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
 .aero[data-mode='dark'] .bar{background:var(--sheen),rgba(4,30,55,.45)}
-.aero .logo{font:700 26px/1 var(--sans);letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 10px rgba(255,255,255,.8)}
+.aero .logo .lt{font:700 26px/1 var(--sans);letter-spacing:-.02em;color:var(--ink);text-shadow:0 0 10px rgba(255,255,255,.8)}
 .aero .who{font-size:14px;color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.9)}
 .aero[data-mode='dark'] .who{text-shadow:0 0 8px rgba(0,30,60,.9)}
 .aero[data-mode='dark'] .logo{text-shadow:0 0 12px var(--glow)}
@@ -74,10 +74,6 @@
 
 .aero .screen{margin:10px;border-radius:10px;border:1px solid rgba(255,255,255,.75);box-shadow:0 4px 14px rgba(0,40,80,.4)}
 .aero .screen::after{background:linear-gradient(168deg,rgba(255,255,255,.3) 0,rgba(255,255,255,.07) 34%,transparent 34.2%)}
-.aero .scene .ttl{font:700 clamp(24px,2.3vw,44px)/1 var(--sans);letter-spacing:-.02em;color:#fff;border-radius:10px;padding:7px 16px 9px;
-  text-shadow:0 1px 3px rgba(0,30,60,.8);background:var(--sheen),rgba(8,60,105,.62);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 16px rgba(0,30,60,.45)}
-.aero .scene .vikbg{background:radial-gradient(closest-side,rgba(200,245,255,.55),rgba(120,210,245,.3) 55%,transparent)}
-.aero .scene .vik{filter:drop-shadow(0 0 1px #032a4a) drop-shadow(0 6px 16px rgba(0,30,60,.5))}
 .aero .farrow{color:var(--ink);border-radius:12px;background:var(--sheen),rgba(255,255,255,.55)}
 
 .aero .pinfo h2{font:700 clamp(48px,4.6vw,90px)/.95 var(--sans);letter-spacing:-.035em}

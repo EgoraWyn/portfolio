@@ -136,39 +136,12 @@ footer.site-foot a:hover{color:var(--ink)}
 /* syntax colours shared by code cards */
 .media pre i{color:#ffb0a6;font-style:normal}.media pre b{color:#fff;font-weight:400}.media pre em{color:#ffe2a6;font-style:normal}
 
-/* ---- landing (Modern B) ---- */
-.land{display:grid;grid-template-columns:minmax(560px,45%) 1fr;min-height:100vh}
-.land .side{position:relative;display:flex;flex-direction:column;padding:0 var(--pad) 48px;min-width:0}
-.land .side .site-head{padding:40px 0 0}
-.land h1{margin-top:clamp(50px,8vh,100px);max-width:12em;font-size:clamp(40px,3.4vw,64px);line-height:1.08;letter-spacing:-.03em}
-.land .now{margin-top:auto;padding-top:22px;border-top:1px solid var(--rule);max-width:560px}
-.land .now p{color:var(--soft);font-size:18px}
-.land .now b{font-weight:var(--text-weight);color:var(--ink)}
-.land .now .links{margin-top:18px;display:flex;gap:28px;font-size:15px}
-.land .now .links .ext{color:var(--mute)}
-.land .rail{margin-top:48px;--per:4}
-.field{position:relative;overflow:hidden;min-height:100vh;background:var(--c,#b8302a);transition:background-color .5s var(--ease)}
-.field::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 50%,rgba(0,0,0,.25))}
+/* ---- landing scenes (the launcher builds on these) ---- */
 .scene{position:absolute;inset:0;opacity:0;transition:opacity .45s var(--ease);pointer-events:none}
 .scene.on{opacity:1}
 .scene .media{position:absolute;left:8%;right:8%;top:13%;aspect-ratio:16/9;overflow:hidden;background:#0d0d0c;box-shadow:0 30px 70px rgba(0,0,0,.35)}
 .scene .media img,.scene .media video{width:100%;height:100%;object-fit:cover}
 .scene .media pre{height:100%;padding:clamp(24px,3vw,52px);font:clamp(13px,1vw,18px)/1.7 var(--mono);color:#dfe4ff;white-space:pre;overflow:hidden}
-.scene .vik{position:absolute;right:2%;bottom:-3%;height:44%;width:auto;filter:drop-shadow(0 20px 30px rgba(0,0,0,.35))}
-.scene .ttl{position:absolute;left:8%;top:var(--ttlY,auto);bottom:auto;transform:translateY(-50%);font-weight:var(--text-weight);font-size:clamp(40px,3.4vw,64px);line-height:1;letter-spacing:-.025em;color:#fff}
-.field .tag{position:absolute;left:8%;top:44px;z-index:3;font-size:14px;color:rgba(255,255,255,.85)}
-.field .tag2{position:absolute;left:8%;top:var(--lnkY,auto);z-index:3;font-size:15px;color:#fff;border-bottom:1px solid rgba(255,255,255,.4)}
-.field .tag2:hover{border-color:#fff}
-.field a.cover{position:absolute;inset:0;z-index:2}
-.field{container-type:inline-size}
-/* project arrows centred in the margins beside the 16:9 media (left/right 8%, top 13%) */
-.field .farrow{position:absolute;top:calc(13% + 23.625cqw);z-index:3;width:40px;height:56px;margin-top:-28px;color:#fff;font-size:20px;
-  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);transition:background .2s}
-.field .farrow:hover{background:rgba(0,0,0,.5)}
-.field .fprev{left:calc(4% - 20px)}
-.field .fnext{right:calc(4% - 20px)}
-/* per-project tech panel: only the Y2K skin shows it (skin-y2k.css) */
-.field .infos{display:none}
 
 /* ---- notes list ---- */
 .list{padding:0 var(--pad)}
@@ -234,27 +207,13 @@ footer.site-foot a:hover{color:var(--ink)}
   .index .head>:nth-child(4),.index .row>:nth-child(4){display:none}
 }
 @media (max-width:960px){
-  .land{grid-template-columns:1fr}
-  .land .side{padding-bottom:40px}
-  .land h1{margin-top:56px}
-  .land .now{margin-top:56px}
-  .land .rail{--per:3}
-  .field{min-height:0;height:clamp(480px,110vw,820px)}
-  .field .tag{top:24px}
   .scene .media{top:11%}
-  .scene .ttl{top:auto;bottom:96px;transform:none}
-  .field .tag2{top:auto;bottom:60px}
-  .scene .vik{height:36%}
-  .field .farrow{top:calc(11% + 23.625cqw);width:28px;height:44px;margin-top:-22px;font-size:16px}
-  .field .fprev{left:calc(4% - 14px)}
-  .field .fnext{right:calc(4% - 14px)}
   .about{grid-template-columns:1fr;gap:56px}
   .list .item{grid-template-columns:1fr;gap:10px}
   .list .item .go{justify-self:start}
 }
 @media (max-width:700px){
   .site-head{flex-wrap:wrap;gap:12px 20px;padding-top:28px}
-  .land .side .site-head{padding-top:28px}
   .site-head nav{gap:18px;flex-wrap:wrap}
   .page-title{padding:72px var(--pad) 40px}
   .sec{grid-template-columns:1fr;gap:20px;padding:40px 0}
@@ -272,9 +231,6 @@ footer.site-foot a:hover{color:var(--ink)}
   .article{padding-top:56px}
   .nextp{flex-direction:column;align-items:flex-start;gap:8px}
   footer.site-foot{flex-direction:column;margin-top:96px}
-  .land h1{font-size:34px;margin-top:40px}
-  .land .rail{--per:2}
-  .land .now .links{flex-wrap:wrap;gap:12px 28px}
   .rail .nav{gap:8px}
 }
 

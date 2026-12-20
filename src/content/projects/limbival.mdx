@@ -30,8 +30,16 @@ tech:
   - 'Limbs are data: one controller runs every arm from ordered attack-slot assets'
   - 'Four input modes per slot: click, hold to charge, hold to fire, burst'
   - 'Modular triggers on hit, kill or miss, and eleven leg powers behind one interface'
-  - 'Steam leaderboards and cloud saves'
-  - '236 Play Mode test cases, plus balance tools for the designers'
+  - 'Steam leaderboards and cloud saves, 236 Play Mode tests, balance tools for the designers'
+panelCode: |-
+  public abstract class AttackActionData : ScriptableObject
+  {
+      public StatusEffectData[] statusEffects;
+      public HitImpactData hitImpact;
+
+      // Called by SequenceLimbController during the Hit phase.
+      public abstract void Execute(AttackActionContext ctx);
+  }
 ---
 import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';

@@ -26,7 +26,7 @@ interface Props {
   chrome?: boolean;
   /** Preload the serif (landing headline). */
   serif?: boolean;
-  /** Pages with their own complete design (the lab) ignore the session skin. */
+  /** The Y2K skin (skin-y2k.css) styles the shared pages; the launcher landing has its own styles. */
   skinnable?: boolean;
 }
 
@@ -47,7 +47,7 @@ const ogImage = new URL(image, Astro.site);
 const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-skin={skinnable ? 'y2k' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -77,15 +77,8 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     {serif && <link rel="preload" href={newsLatin} as="font" type="font/woff2" crossorigin />}
     {serif && <link rel="preload" href={newsItalicLatin} as="font" type="font/woff2" crossorigin />}
-    <script is:inline define:vars={{ skinnable }}>
+    <script is:inline>
       document.documentElement.classList.add('js');
-      // Design preview: ?skin=y2k applies a skin for this browser session, ?skin=off clears it.
-      try {
-        const q = new URLSearchParams(location.search).get('skin');
-        if (q) q === 'off' ? sessionStorage.removeItem('skin') : sessionStorage.setItem('skin', q);
-        const s = sessionStorage.getItem('skin');
-        if (s && skinnable) document.documentElement.dataset.skin = s;
-      } catch {}
     </script>
     <slot name="head" />
   </head>
