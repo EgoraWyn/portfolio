@@ -64,7 +64,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           <div class:list={['scene', { on: i === 0 }]}>
             <div class="media">
               {p.data.bandMedia === 'video' ? (
-                <Trailer label="" />
+                p.data.video ? <Trailer name={p.data.video} poster={p.data.wide} label="" /> : <Trailer label="" />
               ) : p.data.code ? (
                 <Code code={p.data.code} style={`background:${p.data.dark}`} />
               ) : p.data.wide ? (

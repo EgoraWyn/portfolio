@@ -52,6 +52,8 @@ const projects = defineCollection({
         .default([]),
       /** Band media: trailer video, the wide image, or the code card. */
       bandMedia: z.enum(['video', 'image', 'code']).default('image'),
+      /** Video for bandMedia 'video': file name in /public/media (no extension); poster is `wide`. Defaults to the Limbival trailer. */
+      video: z.string().optional(),
       /** No own page: tiles and rows link to `href` instead. */
       external: z.boolean().default(false),
       href: z.string().optional(),
