@@ -1,0 +1,127 @@
+---
+/* Design lab: Y2K landing with a modern layout. Same DOM hooks as the real
+   landing (#rail, #field, .scene, #tag, #tag2, #cover) so src/scripts/landing.ts drives it.
+   `theme` picks the material: "launcher" (dark chrome) or "aero" (silver and aqua). */
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Trailer from '../Trailer.astro';
+import Code from '../Code.astro';
+import viktor from '../../assets/img/viktor.png';
+import { getProjects, projectHref } from '../../lib/content';
+import { CV_EN, EMAIL, LINKS } from '../../lib/site';
+import '../../styles/lab-y2k.css';
+
+interface Props {
+  theme: 'launcher' | 'aero';
+}
+const { theme } = Astro.props;
+const projects = (await getProjects()).filter((p) => p.data.featured);
+const first = projects[0];
+const nav: [string, string][] = [
+  ['/work/', 'Work'],
+  ['/notes/', 'Notes'],
+  ['/about/', 'About'],
+  [CV_EN, 'CV'],
+  [`mailto:${EMAIL}`, 'Contact'],
+];
+---
+<BaseLayout chrome={false}>
+  <meta slot="head" name="robots" content="noindex" />
+  <div class:list={['y2', theme]}>
+    <header class="bar">
+      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span>Egora</a>
+      <nav class="tabs" aria-label="Main">
+        {nav.map(([href, label]) => <a href={href}>{label}</a>)}
+      </nav>
+    </header>
+
+    <div class="grid">
+      <section class="viewer win" aria-label="Featured project">
+        <div class="titlebar"><span id="tag">{first.data.tag}</span><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i></div>
+        <div class="screen" id="field" style={`--c:${first.data.color}`}>
+          <div aria-hidden="true">
+            {projects.map((p, i) => (
+              <div class:list={['scene', { on: i === 0 }]}>
+                <div class="media">
+                  {p.data.bandMedia === 'video' ? (
+                    <Trailer label="" />
+                  ) : p.data.code ? (
+                    <Code code={p.data.code} style={`background:${p.data.dark}`} />
+                  ) : p.data.wide ? (
+                    <Picture src={p.data.wide} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes="(max-width: 960px) 94vw, 62vw" alt="" style={`object-position:${p.data.pos}`} loading={i === 0 ? 'eager' : 'lazy'} />
+                  ) : null}
+                </div>
+                {p.data.panel === 'cutout' && (
+                  <Picture src={viktor} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 960px) 30vw, 18vw" alt="" class="vik" loading="eager" />
+                )}
+                <div class="ttl">{p.data.title}</div>
+              </div>
+            ))}
+          </div>
+          <a class="cover" id="cover" href={projectHref(first)} aria-label={`Open project: ${first.data.title}`}></a>
+        </div>
+        <div class="caption">
+          <a class="btn hot" id="tag2" href={first.data.link.url}>{first.data.link.label}</a>
+        </div>
+      </section>
+
+      <aside class="intro win">
+        <div class="titlebar" aria-hidden="true"><span>egora.exe</span><i></i><i></i><i></i></div>
+        <div class="in">
+          <h1>Egora</h1>
+          <p class="role">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
+          <p>Sole programmer on <b>Limbival</b>, a hand-drawn first-person arena game made by a team of six. I write the combat, the enemy AI, and the spreadsheet tools our designers use to add content.</p>
+          <div class="btns">
+            <a class="btn hot" href="/projects/limbival/">Read about Limbival</a>
+            <a class="btn" href={CV_EN}>CV (PDF)</a>
+            <a class="btn" href={LINKS.github}>GitHub ↗</a>
+          </div>
+        </div>
+      </aside>
+
+      <section class="rail win" id="rail" aria-labelledby="rail-title">
+        <div class="titlebar bar2">
+          <h2 id="rail-title">Projects</h2>
+          <div class="nav">
+            <span class="count">1–{Math.min(6, projects.length)} of {projects.length}</span>
+            <button type="button" class="prev" aria-label="Previous projects" disabled>←</button>
+            <button type="button" class="next" aria-label="Next projects">→</button>
+            <a href="/work/">All projects</a>
+          </div>
+        </div>
+        <div class="track">
+          {projects.map((p, i) => (
+            <a
+              class:list={['tile', { on: i === 0 }]}
+              href={projectHref(p)}
+              data-color={p.data.color}
+              data-tag={p.data.tag}
+              data-link-label={p.data.link.label}
+              data-link-url={p.data.link.url}
+              data-title={p.data.title}
+            >
+              <div class="sq" style={`--c:${p.data.color}`}>
+                {p.data.code ? (
+                  <pre aria-hidden="true">{p.data.code}</pre>
+                ) : p.data.img ? (
+                  <Picture src={p.data.img} formats={['avif', 'webp']} widths={[240, 480]} sizes="(max-width: 960px) 45vw, 220px" alt="" style={`object-position:${p.data.pos}`} />
+                ) : null}
+              </div>
+              <h3>{p.data.title}</h3>
+              <span>{p.data.sub}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <footer class="foot">
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <a href={LINKS.itch}>itch.io ↗</a>
+      <a href={LINKS.linkedin}>LinkedIn ↗</a>
+      <a href={LINKS.steam}>Steam ↗</a>
+    </footer>
+  </div>
+</BaseLayout>
+
+<script src="../../scripts/landing.ts"></script>

@@ -10,7 +10,7 @@ export default defineConfig({
   site,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/lab/') })],
   image: {
     // Only local images are processed; nothing remote.
     responsiveStyles: false,
