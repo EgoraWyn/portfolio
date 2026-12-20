@@ -26,6 +26,8 @@ interface Props {
   chrome?: boolean;
   /** Preload the serif (landing headline). */
   serif?: boolean;
+  /** Pages with their own complete design (the lab) ignore the session skin. */
+  skinnable?: boolean;
 }
 
 const {
@@ -36,6 +38,7 @@ const {
   current,
   chrome = true,
   serif = false,
+  skinnable = true,
 } = Astro.props;
 
 const fullTitle = title ? `${title} — ${SITE_NAME}` : SITE_NAME;
@@ -74,14 +77,14 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <link rel="preload" href={monoLatin} as="font" type="font/woff2" crossorigin />
     {serif && <link rel="preload" href={newsLatin} as="font" type="font/woff2" crossorigin />}
     {serif && <link rel="preload" href={newsItalicLatin} as="font" type="font/woff2" crossorigin />}
-    <script is:inline>
+    <script is:inline define:vars={{ skinnable }}>
       document.documentElement.classList.add('js');
       // Design preview: ?skin=y2k applies a skin for this browser session, ?skin=off clears it.
       try {
         const q = new URLSearchParams(location.search).get('skin');
         if (q) q === 'off' ? sessionStorage.removeItem('skin') : sessionStorage.setItem('skin', q);
         const s = sessionStorage.getItem('skin');
-        if (s) document.documentElement.dataset.skin = s;
+        if (s && skinnable) document.documentElement.dataset.skin = s;
       } catch {}
     </script>
     <slot name="head" />

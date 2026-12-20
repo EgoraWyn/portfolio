@@ -1,0 +1,47 @@
+---
+/* Per-project tech panel for the landing: stack chips and what's technically in it.
+   One is rendered per project; src/scripts/landing.ts shows the hovered one ([data-info]). */
+import { projectHref, projectStack, type Project } from '../lib/content';
+
+interface Props {
+  project: Project;
+  /** Index of the project's tile; the panel shows while that tile is active. */
+  i: number;
+  /** Full panel (title, role, buttons) for the lab launcher; compact = chips and lines only. */
+  full?: boolean;
+  class?: string;
+}
+const { project: p, i, full = false, class: cls } = Astro.props;
+const stack = projectStack(p);
+const href = projectHref(p);
+---
+<div class:list={['pinfo', cls]} data-info={i} hidden={i !== 0}>
+  {full && (
+    <>
+      <h2>{p.data.title}</h2>
+      <p class="prole">{p.data.work.role}</p>
+    </>
+  )}
+  {stack.length > 0 && (
+    <ul class="chips" aria-label="Stack">
+      {stack.map((s) => <li>{s}</li>)}
+    </ul>
+  )}
+  {p.data.tech.length > 0 && (
+    <ul class="tech">
+      {p.data.tech.map((t) => <li>{t}</li>)}
+    </ul>
+  )}
+  {full && (
+    <div class="btns">
+      {p.data.external ? (
+        <a class="btn hot" href={p.data.link.url}>{p.data.link.label}</a>
+      ) : (
+        <>
+          <a class="btn hot" href={href}>Read about {p.data.title}</a>
+          <a class="btn" href={p.data.link.url}>{p.data.link.label}</a>
+        </>
+      )}
+    </div>
+  )}
+</div>

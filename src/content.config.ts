@@ -39,6 +39,8 @@ const projects = defineCollection({
       /** Project page band kicker, e.g. "Project 01 · First-person arena game". */
       kicker: z.string().optional(),
       summary: z.string(),
+      /** Landing info panel: short tech / systems lines, taken from the project page. */
+      tech: z.array(z.string()).default([]),
       /** Band facts list. `todo: true` facts only render in dev. */
       facts: z
         .array(

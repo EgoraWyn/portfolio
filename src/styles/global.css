@@ -160,6 +160,15 @@ footer.site-foot a:hover{color:var(--ink)}
 .field .tag2{position:absolute;left:8%;top:var(--lnkY,auto);z-index:3;font-size:15px;color:#fff;border-bottom:1px solid rgba(255,255,255,.4)}
 .field .tag2:hover{border-color:#fff}
 .field a.cover{position:absolute;inset:0;z-index:2}
+.field{container-type:inline-size}
+/* project arrows centred in the margins beside the 16:9 media (left/right 8%, top 13%) */
+.field .farrow{position:absolute;top:calc(13% + 23.625cqw);z-index:3;width:40px;height:56px;margin-top:-28px;color:#fff;font-size:20px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.35);transition:background .2s}
+.field .farrow:hover{background:rgba(0,0,0,.5)}
+.field .fprev{left:calc(4% - 20px)}
+.field .fnext{right:calc(4% - 20px)}
+/* per-project tech panel: only the Y2K skin shows it (skin-y2k.css) */
+.field .infos{display:none}
 
 /* ---- notes list ---- */
 .list{padding:0 var(--pad)}
@@ -236,6 +245,9 @@ footer.site-foot a:hover{color:var(--ink)}
   .scene .ttl{top:auto;bottom:96px;transform:none}
   .field .tag2{top:auto;bottom:60px}
   .scene .vik{height:36%}
+  .field .farrow{top:calc(11% + 23.625cqw);width:28px;height:44px;margin-top:-22px;font-size:16px}
+  .field .fprev{left:calc(4% - 14px)}
+  .field .fnext{right:calc(4% - 14px)}
   .about{grid-template-columns:1fr;gap:56px}
   .list .item{grid-template-columns:1fr;gap:10px}
   .list .item .go{justify-self:start}

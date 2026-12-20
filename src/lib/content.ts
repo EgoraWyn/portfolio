@@ -35,3 +35,7 @@ export function noteHref(n: Note): string | null {
 }
 
 export const isExternal = (href: string) => /^https?:\/\//.test(href);
+
+/** The project's "Stack" fact split into parts, e.g. ['Unity 6', 'C#', 'Steamworks']. */
+export const projectStack = (p: Project): string[] =>
+  p.data.facts.find((f) => f.label === 'Stack')?.value.split(' · ') ?? [];

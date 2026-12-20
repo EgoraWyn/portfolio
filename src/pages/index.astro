@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Trailer from '../components/Trailer.astro';
 import Code from '../components/Code.astro';
+import ProjectInfo from '../components/ProjectInfo.astro';
 import viktor from '../assets/img/viktor.png';
 import { getProjects, projectHref } from '../lib/content';
 import { EMAIL, LINKS } from '../lib/site';
@@ -79,6 +80,11 @@ const first = projects[0];
       <a class="cover" id="cover" href={projectHref(first)} aria-label={`Open project: ${first.data.title}`}></a>
       <span class="tag" id="tag">{first.data.tag}</span>
       <a class="tag2" id="tag2" href={first.data.link.url}>{first.data.link.label}</a>
+      <button type="button" class="farrow fprev" aria-label="Previous project">←</button>
+      <button type="button" class="farrow fnext" aria-label="Next project">→</button>
+      <div class="infos">
+        {projects.map((p, i) => <ProjectInfo project={p} i={i} />)}
+      </div>
     </div>
   </div>
 </BaseLayout>

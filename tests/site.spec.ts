@@ -30,6 +30,41 @@ test('hovering another tile swaps the right-hand panel', async ({ page }) => {
   expect(after).not.toBe(before);
 });
 
+test('arrows beside the media and the keyboard step through projects', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/');
+  await page.locator('#field .fnext').click();
+  await expect(page.locator('.scene.on .ttl')).toHaveText('Car Driving Project');
+  await expect(page.locator('#rail .tile').nth(1)).toHaveClass(/\bon\b/);
+  await page.locator('#field .fprev').click();
+  await page.locator('#field .fprev').click();
+  await expect(page.locator('.scene.on .ttl')).toHaveText('Unity Auto Reload');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
+});
+
+test('the Y2K skin shows the hovered project\'s tech panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto('/?skin=y2k');
+  await expect(page.locator('html')).toHaveAttribute('data-skin', 'y2k');
+  await expect(page.locator('#field .pinfo:visible')).toHaveCount(1);
+  await page.locator('#rail .tile').nth(1).hover();
+  await expect(page.locator('#field .pinfo:visible .chips')).toContainText('Burst');
+});
+
+test('lab pages ignore the session skin and swap the project panel', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/?skin=y2k');
+  for (const path of ['/lab/y2k/', '/lab/aero/']) {
+    await page.goto(path);
+    await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
+    const doc = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+    expect(doc).toBeLessThanOrEqual(0);
+    await page.locator('#rail .tile').nth(2).hover();
+    await expect(page.locator('.intro .pinfo:visible h2')).toHaveText('Do You Even Love Me');
+  }
+});
+
 test('rail pagination moves to the next page of tiles', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');

@@ -32,6 +32,12 @@ work:
     [BurstCompile]
     struct HordeMoveJob
       : IJobParallelFor
+tech:
+  - 'Horde in NativeArrays, steered by Burst jobs at 30 Hz'
+  - 'Density-field steering on a 384 × 384 grid instead of enemy-to-enemy checks'
+  - 'The whole horde drawn with one RenderMeshIndirect call'
+  - 'Spawn waves sent as a seed: 1,000 enemies in under 100 bytes'
+  - 'Host-authoritative car over Steam with Mirror'
 ---
 import { Picture } from 'astro:assets';
 import atlas from '../../assets/img/horde-atlas.jpg';

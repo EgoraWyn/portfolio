@@ -1,12 +1,14 @@
 ---
 /* Design lab: Y2K landing with a modern layout. Same DOM hooks as the real
-   landing (#rail, #field, .scene, #tag, #tag2, #cover) so src/scripts/landing.ts drives it.
+   landing (#rail, #field, .scene, #tag, #cover, [data-info]) so src/scripts/landing.ts drives it.
+   The right-hand panel shows the hovered project's stack and tech (ProjectInfo).
    `theme` picks the material: "launcher" (dark chrome) or "aero" (underwater Frutiger Aero, light and dark).
    The page is locked to the viewport height: nothing scrolls except the tile rail. */
 import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Trailer from '../Trailer.astro';
 import Code from '../Code.astro';
+import ProjectInfo from '../ProjectInfo.astro';
 import viktor from '../../assets/img/viktor.png';
 import seaDay from '../../assets/lab/sea-day.jpg';
 import seaNight from '../../assets/lab/sea-night.jpg';
@@ -37,7 +39,7 @@ const bgVars =
     ? `--day:url(${await bg(seaDay, 2400)});--day-s:url(${await bg(seaDay, 1100)});--night:url(${await bg(seaNight, 2048)});--night-s:url(${await bg(seaNight, 1100)})`
     : undefined;
 ---
-<BaseLayout chrome={false}>
+<BaseLayout chrome={false} skinnable={false}>
   <meta slot="head" name="robots" content="noindex" />
   <div class:list={['y2', theme]} id="y2" style={bgVars}>
     {theme === 'aero' && (
@@ -53,7 +55,8 @@ const bgVars =
       </>
     )}
     <header class="bar">
-      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span><span class="lt">Egora</span></a>
+      <h1 class="logo"><a href="/"><span class="orb" aria-hidden="true">E</span><span class="lt">Egora</span></a></h1>
+      <p class="who">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
       <nav class="tabs" aria-label="Main">
         {nav.map(([href, label]) => <a href={href}>{label}</a>)}
         {theme === 'aero' && <button type="button" class="mode" id="mode" aria-label="Dark mode" aria-pressed="false"><i aria-hidden="true"></i></button>}
@@ -66,7 +69,7 @@ const bgVars =
         <div class="screen" id="field" style={`--c:${first.data.color}`}>
           <div aria-hidden="true">
             {projects.map((p, i) => (
-              <div class:list={['scene', { on: i === 0 }]}>
+              <div class:list={['scene', { on: i === 0, cut: p.data.panel === 'cutout' }]}>
                 <div class="media">
                   {p.data.bandMedia === 'video' ? (
                     <Trailer label="" />
@@ -76,6 +79,7 @@ const bgVars =
                     <Picture src={p.data.wide} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes="(max-width: 960px) 94vw, 62vw" alt="" style={`object-position:${p.data.pos}`} loading={i === 0 ? 'eager' : 'lazy'} />
                   ) : null}
                 </div>
+                {p.data.panel === 'cutout' && <div class="vikbg"></div>}
                 {p.data.panel === 'cutout' && (
                   <Picture src={viktor} formats={['avif', 'webp']} widths={[400, 800]} sizes="(max-width: 960px) 30vw, 18vw" alt="" class="vik" loading="eager" />
                 )}
@@ -84,23 +88,15 @@ const bgVars =
             ))}
           </div>
           <a class="cover" id="cover" href={projectHref(first)} aria-label={`Open project: ${first.data.title}`}></a>
-        </div>
-        <div class="caption">
-          <a class="btn hot" id="tag2" href={first.data.link.url}>{first.data.link.label}</a>
+          <button type="button" class="farrow fprev" aria-label="Previous project">←</button>
+          <button type="button" class="farrow fnext" aria-label="Next project">→</button>
         </div>
       </section>
 
-      <aside class="intro win">
-        <div class="titlebar" aria-hidden="true"><span>egora.exe</span><i></i><i></i><i></i></div>
+      <aside class="intro win" aria-label="Project details">
+        <div class="titlebar" aria-hidden="true">{projects.map((p, i) => <span data-info={i} hidden={i !== 0}>{p.id}.exe</span>)}<i></i><i></i><i></i></div>
         <div class="in">
-          <h1>Egora</h1>
-          <p class="role">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
-          <p class="blurb">Sole programmer on <b>Limbival</b>, a hand-drawn first-person arena game made by a team of six. I write the combat, the enemy AI, and the spreadsheet tools our designers use to add content.</p>
-          <div class="btns">
-            <a class="btn hot" href="/projects/limbival/">Read about Limbival</a>
-            <a class="btn" href={CV_EN}>CV (PDF)</a>
-            <a class="btn" href={LINKS.github}>GitHub ↗</a>
-          </div>
+          {projects.map((p, i) => <ProjectInfo project={p} i={i} full />)}
         </div>
       </aside>
 
