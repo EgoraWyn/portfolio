@@ -8,13 +8,13 @@
   --tile:clamp(84px,calc(17vh - 20px),210px);
   position:relative;isolation:isolate;height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden;
   font:400 15px/1.5 var(--sans);letter-spacing:-.01em}
-.y2 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(var(--pad),calc((100% - 1680px) / 2 + var(--pad)))}
+.y2 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px max(var(--pad),calc((100% - 1840px) / 2 + var(--pad)))}
 .y2 .logo{display:flex;align-items:center;gap:10px;font:700 24px/1 var(--sans);letter-spacing:-1px}
 .y2 .orb{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 15px/1 var(--px)}
 .y2 .tabs{display:flex;align-items:center;gap:3px;font:11px var(--px);text-transform:uppercase}
 .y2 .tabs a{padding:7px 12px 6px}
 
-.y2 .grid{flex:1;min-height:0;width:100%;max-width:1680px;margin:0 auto;padding:var(--gap) var(--pad);
+.y2 .grid{flex:1;min-height:0;width:100%;max-width:1840px;margin:0 auto;padding:var(--gap) var(--pad);
   display:grid;grid-template-columns:minmax(0,1fr) clamp(280px,27vw,440px);grid-template-rows:minmax(0,1fr) auto;
   grid-template-areas:'viewer intro' 'rail rail';gap:var(--gap)}
 .y2 .grid>*{min-width:0;min-height:0}
@@ -35,21 +35,22 @@
 .y2 .screen .cover{position:absolute;inset:0;z-index:2}
 .y2 .caption{flex:none;display:flex;justify-content:flex-end;padding:0 8px 8px}
 
-.y2 .intro .in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:clamp(14px,1.6vw,22px)}
+.y2 .intro .in{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:clamp(14px,1.6vw,22px)}
 .y2 .intro h1{font:700 clamp(44px,4.2vw,84px)/.95 var(--sans);letter-spacing:-.05em}
 .y2 .intro .role{font-size:clamp(15px,1.1vw,18px);line-height:1.4}
 .y2 .intro p{font-size:14px}
-.y2 .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.y2 .btns{display:flex;flex-wrap:wrap;gap:6px;padding-top:10px}
 .y2 .btn{display:inline-block;padding:7px 12px 6px;font:11px/1.2 var(--px);text-transform:uppercase;letter-spacing:.03em}
 
 .y2 .bar2 .nav{display:flex;align-items:center;gap:6px;text-transform:none}
 .y2 .bar2 .nav button{width:24px;height:20px;font:12px/1 var(--sans)}
 .y2 .bar2 .nav button:disabled{opacity:.35;cursor:default}
 .y2 .rail.static .nav button,.y2 .rail.static .count{display:none}
-.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:var(--tile);column-gap:var(--gap);
+.y2 .track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(var(--tile),calc(var(--tile) * 1.4));column-gap:var(--gap);
   overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:10px 12px 8px}
 .y2 .track::-webkit-scrollbar{display:none}
 .y2 .track>*{scroll-snap-align:start}
+.y2 .track{scroll-padding-inline:12px}
 .y2 .tile .sq::after{display:none}
 .y2 .tile .sq img{filter:saturate(.55) brightness(.8);mix-blend-mode:normal}
 .y2 .tile.on .sq img,.y2 .tile:hover .sq img{filter:none}
