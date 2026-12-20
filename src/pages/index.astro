@@ -10,26 +10,24 @@ import { EMAIL, LINKS } from '../lib/site';
 
 const projects = (await getProjects()).filter((p) => p.data.featured);
 const first = projects[0];
-const pad = (n: number) => String(n).padStart(2, '0');
 ---
-<BaseLayout chrome={false} serif>
+<BaseLayout chrome={false}>
   <div class="land">
     <div class="side">
       <Header contactHref={`mailto:${EMAIL}`} />
-      <h1>Game programmer.<br />I build the systems,<br /><i>and the tools</i><br />behind them.</h1>
+      <h1>I'm Egora, a game programmer.</h1>
       <div class="now">
-        <span class="mono">Now</span>
         <p>Sole programmer on <b>Limbival</b>, a hand-drawn first-person arena game made by a team of six. I write the combat, the enemy AI, and the spreadsheet tools our designers use to add content.</p>
-        <div class="links"><a class="u" href="/projects/limbival/">Read the project →</a><a class="u ext" href={LINKS.steam}>Steam ↗</a></div>
+        <div class="links"><a class="u" href="/projects/limbival/">Read about Limbival</a><a class="u ext" href={LINKS.steam}>Steam ↗</a></div>
       </div>
       <section class="rail" id="rail" aria-labelledby="rail-title">
         <div class="bar mono">
-          <h2 id="rail-title" style="font:inherit">Selected work</h2>
+          <h2 id="rail-title" class="sr-only">Projects</h2>
           <div class="nav">
-            <span class="count">01–{pad(Math.min(4, projects.length))} / {pad(projects.length)}</span>
+            <span class="count">1–{Math.min(4, projects.length)} of {projects.length}</span>
             <button type="button" class="prev" aria-label="Previous projects" disabled>←</button>
             <button type="button" class="next" aria-label="Next projects">→</button>
-            <a class="u" href="/work/">All →</a>
+            <a class="u" href="/work/">All projects</a>
           </div>
         </div>
         <div class="track">

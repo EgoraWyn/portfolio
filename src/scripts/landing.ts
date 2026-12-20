@@ -18,14 +18,13 @@ if (rail && field) {
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
   const perView = () => parseInt(getComputedStyle(rail).getPropertyValue('--per')) || 4;
-  const pad = (n: number) => String(n).padStart(2, '0');
   const step = () => tiles[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 16);
 
   const update = () => {
     const per = perView();
     const first = Math.round(track.scrollLeft / step());
     const last = Math.min(tiles.length, first + per);
-    count.textContent = `${pad(first + 1)}–${pad(last)} / ${pad(tiles.length)}`;
+    count.textContent = `${first + 1}–${last} of ${tiles.length}`;
     prev.disabled = track.scrollLeft <= 2;
     next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
     rail.classList.toggle('static', tiles.length <= per);

@@ -12,7 +12,7 @@ function trackErrors(page: Page) {
 
 test('landing renders headline, tiles and the first project scene', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Game programmer.');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('game programmer');
   await expect(page.locator('#rail .tile')).toHaveCount(6);
   await expect(page.locator('.scene.on .ttl')).toHaveText('Limbival');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
@@ -33,9 +33,9 @@ test('hovering the second tile swaps the right-hand panel', async ({ page }) => 
 test('rail pagination moves to the next page of tiles', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await expect(page.locator('#rail .count')).toHaveText('01–04 / 06');
+  await expect(page.locator('#rail .count')).toHaveText('1–4 of 6');
   await page.locator('#rail .next').click();
-  await expect(page.locator('#rail .count')).toHaveText('03–06 / 06');
+  await expect(page.locator('#rail .count')).toHaveText('3–6 of 6');
   await expect(page.locator('#rail .prev')).toBeEnabled();
 });
 

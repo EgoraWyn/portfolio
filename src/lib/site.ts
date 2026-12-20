@@ -1,6 +1,6 @@
 export const SITE_NAME = 'Egora';
 export const DEFAULT_DESCRIPTION =
-  'Egora — game programmer. I build the systems, and the tools behind them.';
+  'Egora is a game programmer who writes gameplay systems, enemy AI and Unity tools.';
 export const EMAIL = 'egemert0959@gmail.com';
 export const CV_EN = '/cv/Ege-Mert-CV-EN.pdf';
 export const CV_TR = '/cv/Ege-Mert-CV-TR.pdf';
