@@ -80,10 +80,11 @@
 .aero .scene .vik{filter:drop-shadow(0 0 1px #032a4a) drop-shadow(0 6px 16px rgba(0,30,60,.5))}
 .aero .farrow{color:var(--ink);border-radius:12px;background:var(--sheen),rgba(255,255,255,.55)}
 
-.aero .pinfo h2{font:700 clamp(48px,4.6vw,90px)/.95 var(--sans);letter-spacing:-.035em;
+.aero .pinfo h2{font:700 clamp(48px,4.6vw,90px)/.95 var(--sans);letter-spacing:-.035em}
+.aero .pinfo h2 span{-webkit-box-decoration-break:clone;box-decoration-break:clone;
   background:linear-gradient(180deg,#5cc8f7 0,#1477c4 50%,#0a5aa0 51%,#2a95db 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 0 rgba(255,255,255,.9)) drop-shadow(0 4px 10px rgba(0,60,120,.3))}
-.aero[data-mode='dark'] .pinfo h2{background:linear-gradient(180deg,#ffffff 0,#bff1ff 50%,#6fd8f6 51%,#c9f4ff 100%);-webkit-background-clip:text;background-clip:text;
+.aero[data-mode='dark'] .pinfo h2 span{background:linear-gradient(180deg,#ffffff 0,#bff1ff 50%,#6fd8f6 51%,#c9f4ff 100%);-webkit-background-clip:text;background-clip:text;
   filter:drop-shadow(0 0 14px rgba(80,220,255,.6))}
 .aero .pinfo h2{font-size:clamp(28px,2.4vw,44px)}
 .aero .pinfo .prole{font-size:15px;color:var(--link)}

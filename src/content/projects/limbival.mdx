@@ -26,11 +26,12 @@ work:
   role: Sole programmer, team of six
   notable: Designer tools, Steam leaderboards and cloud saves, 236 test cases
 tech:
-  - 'Steam leaderboards and cloud saves that resolve local and cloud conflicts'
-  - 'Designer tools: CSV tables, a wave balance editor, a limb balance table'
-  - 'Enemy AI ticked from one central loop, spread across frames'
-  - '236 Play Mode test cases in eight suites'
-  - 'Localization into 15 languages'
+  - 'Strategy pattern: nine attack action types (melee, projectile, grapple, shield…) behind one Execute()'
+  - 'Limbs are data: one controller runs every arm from ordered attack-slot assets'
+  - 'Four input modes per slot: click, hold to charge, hold to fire, burst'
+  - 'Modular triggers on hit, kill or miss, and eleven leg powers behind one interface'
+  - 'Steam leaderboards and cloud saves'
+  - '236 Play Mode test cases, plus balance tools for the designers'
 ---
 import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';

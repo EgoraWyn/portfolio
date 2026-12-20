@@ -153,7 +153,7 @@
 .launcher .scene .ttl{color:#fff;text-shadow:0 2px 0 #000;background:linear-gradient(180deg,rgba(58,63,73,.92),rgba(24,26,31,.92));border:1px solid #000;border-left:4px solid #ff8a10;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.5)}
 .launcher .scene .vik{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 6px 16px rgba(0,0,0,.55))}
 .launcher .farrow{color:#fff;border-radius:5px}
-.launcher .pinfo h2{background:linear-gradient(180deg,#fff 0,#e3e6ea 45%,#8d939d 52%,#d4d8de 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.launcher .pinfo h2 span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(180deg,#fff 0,#e3e6ea 45%,#8d939d 52%,#d4d8de 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
 .launcher .pinfo .prole{color:#ffa63d}
 .launcher .chips li{color:#e8eaee;background:#1f2228;border:1px solid #000;box-shadow:inset 0 1px 0 #4a505c}
 .launcher .tech{color:#d4d8de}
