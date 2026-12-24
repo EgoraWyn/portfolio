@@ -10,8 +10,10 @@
   --window:#16181c;--panel:#24272e;--input:#101216;--line:#3d424d;--hover:#353a44;
   --text:#eef0f3;--muted:#a3a9b4;--accent:#ff9a2a;--on-accent:#2a1200;
   --good:#63c58a;--bad:#ff7b72;--warn:#f2cc4d;
-  /* every gloss is two tones that meet in a hard line: the Y2K part */
-  --strip:linear-gradient(180deg,#505664 0,#434854 49%,#31353e 50%,#393d47 100%);
+  /* gloss is two tones: a hard line on buttons, a blurred one on bars */
+  /* how soft the bars' gloss line is: 49%/50% is a hard line, further apart blurs it */
+  --g1:25%;--g2:75%;
+  --strip:linear-gradient(180deg,#505664 0,#434854 var(--g1),#31353e var(--g2),#393d47 100%);
   --gloss:linear-gradient(180deg,#454b58 0,#383d48 49%,#272b32 50%,#2e323b 100%);
   --gloss-hover:linear-gradient(180deg,#586070 0,#484e5c 49%,#363b45 50%,#3f4550 100%);
   --gloss-accent:linear-gradient(180deg,#ffc06a 0,#ff9a2a 49%,#e87a08 50%,#f08a14 100%);
@@ -29,7 +31,7 @@
    darkened so white text stays readable on every project, and as a light tint for small text. */
 .y2.launcher,[data-skin='y2k'] :is(.band,.secs,.index .row){
   --k:var(--pc,var(--c,#5a6170));
-  --bar:linear-gradient(180deg,color-mix(in srgb,var(--k) 79%,#000) 0,color-mix(in srgb,var(--k) 72%,#000) 49%,color-mix(in srgb,var(--k) 52%,#000) 50%,color-mix(in srgb,var(--k) 64%,#000) 100%);
+  --bar:linear-gradient(180deg,color-mix(in srgb,var(--k) 79%,#000) 0,color-mix(in srgb,var(--k) 72%,#000) var(--g1),color-mix(in srgb,var(--k) 52%,#000) var(--g2),color-mix(in srgb,var(--k) 64%,#000) 100%);
   --tint:color-mix(in srgb,var(--k) 50%,#fff);
 }
 

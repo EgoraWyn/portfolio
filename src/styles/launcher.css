@@ -148,8 +148,10 @@
 .y2.launcher .intro .in{box-shadow:var(--bevel)}
 .y2.launcher .titlebar{min-height:27px;padding:4px 12px;font:600 13px/1.3 var(--sans);letter-spacing:0;text-transform:none;background:var(--strip);border-bottom:1px solid #000}
 .y2.launcher .titlebar{box-shadow:var(--edge)}
-/* the viewer and the .exe window wear the active project's colour */
-.y2.launcher :is(.viewer,.intro)>.titlebar{color:#fff;background:var(--bar);text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+/* the viewer wears the active project's colour; the .exe panel is slate with orange details */
+.y2.launcher .viewer>.titlebar{color:#fff;background:var(--bar);text-shadow:0 1px 0 rgba(0,0,0,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.y2.launcher .intro{background:#31353e}
+.y2.launcher .intro>.titlebar{background:linear-gradient(180deg,#6a7180 0,#505665 var(--g1),#3c414d var(--g2),#484d59 100%);text-shadow:0 1px 0 #000;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
 .y2.launcher .intro>.titlebar>span{font:400 13px/1.3 var(--mono)}
 .y2.launcher .titlebar i{width:11px;height:11px;border:1px solid #000;border-radius:2px;background:linear-gradient(180deg,#d5d9e0 0,#a3a9b4 49%,#747b88 50%,#8d94a1 100%)}
 .y2.launcher .titlebar i:last-of-type{background:var(--gloss-accent)}
@@ -160,11 +162,15 @@
 .y2.launcher .farrow{padding:0;font-size:17px;opacity:1}
 
 .y2.launcher .pinfo h2{font:600 clamp(23px,1.7vw,32px)/1.15 var(--sans);letter-spacing:-.02em}
-.y2.launcher .pinfo h2{font-weight:700;text-shadow:0 2px 0 #000}
-.y2.launcher .pinfo .prole{color:var(--tint)}
-.y2.launcher .pinfo .pcode{background:color-mix(in srgb,var(--k) 24%,var(--input));border-color:#000}
+.y2.launcher .pinfo h2{font-weight:700}
+.y2.launcher .pinfo h2 span{-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(180deg,#fff 0,#e3e6ea 45%,#a3a9b4 54%,#d4d8de 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #000)}
+.y2.launcher .tech{color:#d4d8de}
+.y2.launcher .psum{color:#c6cbd4}
+.y2.launcher .pinfo .prole{color:#ffa63d}
+.y2.launcher .pinfo .pcode{color:#e6e9ff;background:var(--cd);border-color:#000}
+.y2.launcher .pinfo .pcode em{color:#ffe2a6}
 .y2.launcher .chips li{font-weight:600;padding:4px 8px;background:var(--input);border:1px solid #000;border-radius:3px;box-shadow:inset 0 1px 0 rgba(255,255,255,.16)}
-.y2.launcher .tech li::before{top:.45em;width:7px;height:7px;border:1px solid #000;background:var(--tint)}
+.y2.launcher .tech li::before{top:.45em;width:7px;height:7px;background:#ff8a10;box-shadow:0 0 6px #ff8a10}
 .y2.launcher .btns{gap:8px}
 
 .y2.launcher .bar2{padding-block:4px}
