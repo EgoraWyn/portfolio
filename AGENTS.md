@@ -33,7 +33,7 @@ For visual changes, look at screenshots at 1920×1080, 1440×900 and a phone wid
   - Each project's own colour carries the identity: the viewer's glossy title bar on the landing, the project band, section labels and work rows. It is always darkened behind white text.
   - The `.exe` side panel keeps its original Y2K colours by request: slate bar, chrome title, orange role line and glowing bullets, code card in the project's dark colour.
   - Elsewhere, orange `#ff9a2a` is only for the one main action, the active tab or tile, and the header line.
-  - Buttons have a hard gloss line; bars have an almost hard one, just softened at the edge (`--g1`/`--g2`). Red, green and yellow are for status only.
+  - Buttons have a hard gloss line; bars have a softened one, picked by the user from four options (`--g1`/`--g2`). Red, green and yellow are for status only.
   - Inter everywhere; IBM Plex Mono only for code. No pixel fonts, no white text on light or mid-grey gloss.
   - The lab page (`/lab/aero/`) uses the shared `.y2` rules in `launcher.css`; put landing-only changes under `.y2.launcher`.
 - **Feedback the user has given so far:**

@@ -10,9 +10,9 @@
   --window:#16181c;--panel:#24272e;--input:#101216;--line:#3d424d;--hover:#353a44;
   --text:#eef0f3;--muted:#a3a9b4;--accent:#ff9a2a;--on-accent:#2a1200;
   --good:#63c58a;--bad:#ff7b72;--warn:#f2cc4d;
-  /* gloss is two tones: a hard line on buttons, slightly softened on bars */
+  /* gloss is two tones: a hard line on buttons, a softened one on bars */
   /* how soft the bars' gloss line is: 49%/50% is a hard line, further apart blurs it */
-  --g1:46%;--g2:54%;
+  --g1:37%;--g2:63%;
   --strip:linear-gradient(180deg,#505664 0,#434854 var(--g1),#31353e var(--g2),#393d47 100%);
   --gloss:linear-gradient(180deg,#454b58 0,#383d48 49%,#272b32 50%,#2e323b 100%);
   --gloss-hover:linear-gradient(180deg,#586070 0,#484e5c 49%,#363b45 50%,#3f4550 100%);
