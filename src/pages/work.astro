@@ -20,7 +20,7 @@ const rowHref = (p: Project) => (p.data.external && !p.data.href ? undefined : p
           const href = rowHref(p);
           const Tag = href ? 'a' : 'div';
           return (
-            <Tag class="row" href={href}>
+            <Tag class="row" href={href} style={`--c:${p.data.color}`}>
               <span class="n mono">{p.data.work.no}</span>
               {p.data.work.thumbCode ? (
                 <div class="code" aria-hidden="true">{p.data.work.thumbCode}</div>
