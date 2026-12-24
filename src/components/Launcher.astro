@@ -1,8 +1,8 @@
 ---
-/* The landing page: a one-screen Y2K "launcher". theme="aero" is a design-lab variant at /lab/aero/. Same DOM hooks as the real
+/* The landing page: a one-screen "launcher". theme="aero" is a design-lab variant at /lab/aero/. Same DOM hooks as the real
    landing (#rail, #field, .scene, #tag, #cover, [data-info]) so src/scripts/landing.ts drives it.
    The right-hand panel shows the hovered project's stack and tech (ProjectInfo).
-   `theme` picks the material: "launcher" (dark chrome) or "aero" (underwater Frutiger Aero, light and dark).
+   `theme` picks the material: "launcher" (dark, DepotPipe's look) or "aero" (underwater Frutiger Aero, light and dark).
    The page is locked to the viewport height: nothing scrolls except the tile rail. */
 import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -51,7 +51,7 @@ const bgVars =
       </>
     )}
     <header class="bar">
-      <a class="logo" href="/"><span class="orb" aria-hidden="true">E</span><h1 class="lt">Egora</h1></a>
+      <a class="logo" href="/"><span class={theme === 'launcher' ? 'mark' : 'orb'} aria-hidden="true">E</span><h1 class="lt">Egora</h1></a>
       <p class="who">Game programmer in İstanbul, looking for a spring 2027 internship.</p>
       <nav class="tabs" aria-label="Main">
         {nav.map(([href, label]) => <a href={href}>{label}</a>)}

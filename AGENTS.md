@@ -28,12 +28,16 @@ For visual changes, look at screenshots at 1920×1080, 1440×900 and a phone wid
 - **Layout B:** a split landing page.
   - **Left side:** headline, a "Now" block and a horizontally sliding rail of square project tiles (`src/scripts/landing.ts`).
   - **Right side:** a full-height color field that swaps to the hovered project. A trailer, screenshot or code card sits in a straight 16:9 box, with the project title aligned to the tiles' midline (`alignTitle`).
-- **Project pages:** a hue band (text plus 16:9 media), then two-column sections (`Section.astro`: label | text | figure).
-- **Tokens** live at the top of `src/styles/global.css`: dark `#131312`, ink `#ece9e2`, red `#d9584b`, amber `#e0a43a`, Inter for UI text, Newsreader serif, IBM Plex Mono.
+- **Project pages:** a grey panel band (text plus 16:9 media), then two-column sections (`Section.astro`: label | text | figure).
+- **Look:** the site shares its design language with DepotPipe, the user's desktop app: dark and quiet, with a small hint of early-2000s portal gloss. Tokens, header and buttons live at the top of `src/styles/skin-y2k.css` and apply to the landing (`.launcher`, `launcher.css`) and all inner pages (`data-skin="y2k"`). `global.css` holds the layouts and its older warm palette, which the skin overrides.
+  - Orange `#ff9a2a` is only for the one main action, the active tab or tile, and the header line. Red, green and yellow are for status only.
+  - Inter everywhere; IBM Plex Mono only for code. No pixel fonts, no white text on light or mid-grey gloss.
+  - The lab page (`/lab/aero/`) uses the shared `.y2` rules in `launcher.css`; put landing-only changes under `.y2.launcher`.
 - **Feedback the user has given so far:**
   - They dislike the "AI-slop" look: a huge fancy serif headline with one italic colored phrase. The current landing still has it (the italic red "and the tools") and kept it only as the reference design, so replacing it is welcome.
   - They liked the modern square tiles that slide left/right.
   - They found an info-heavy landing (summary grid, latest note, list rows) an eyesore.
+  - After trying a louder Y2K skin, they want only "a tiny sniff" of the 2000s look, not a costume: plain, readable, slick and simple, with no clutter or helper text everywhere.
   - They were curious about late-90s/2000s "ugly web" influences. Eight retro skins exist in the old HTML prototype (`~/Documents/Pit/Job/Spring2027/Site/retro-*.html`) for reference.
 - **HTML prototype the site was ported from:** `~/Documents/Pit/Job/Spring2027/Site/` (`index.html`, `css/site.css`, `js/`). It's reference only; the Astro repo is the source of truth.
 

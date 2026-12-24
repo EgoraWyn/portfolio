@@ -3,7 +3,6 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/silkscreen/400.css';
 import '../styles/global.css';
 import '../styles/skin-y2k.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
@@ -26,7 +25,7 @@ interface Props {
   chrome?: boolean;
   /** Preload the serif (landing headline). */
   serif?: boolean;
-  /** The Y2K skin (skin-y2k.css) styles the shared pages; the launcher landing has its own styles. */
+  /** The skin (skin-y2k.css) styles the shared pages; the landing uses the same tokens through .launcher. */
   skinnable?: boolean;
 }
 
@@ -54,7 +53,7 @@ const beacon = import.meta.env.PUBLIC_CF_BEACON_TOKEN;
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="theme-color" content="#131312" />
+    <meta name="theme-color" content="#16181c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
