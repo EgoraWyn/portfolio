@@ -1,0 +1,30 @@
+---
+/** Before/after image slider. Both images should be the same shot at the same size.
+ *  A native range input does the work, so it drags, taps and takes arrow keys. */
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+  before: ImageMetadata;
+  after: ImageMetadata;
+  beforeAlt: string;
+  afterAlt: string;
+  /** Where the divider starts, in percent. */
+  start?: number;
+}
+const { before, after, beforeAlt, afterAlt, start = 50 } = Astro.props;
+const img = { formats: ['avif', 'webp'] as ('avif' | 'webp')[], widths: [640, 960, 1280, 1920], sizes: '(max-width: 1100px) 92vw, 60vw' };
+---
+<div class="cmp" style={`--x:${start}%`}>
+  <Picture src={after} alt={afterAlt} {...img} />
+  <div class="cmp-b"><Picture src={before} alt={beforeAlt} {...img} /></div>
+  <span class="cmp-l">Before</span><span class="cmp-l r">After</span>
+  <input type="range" min="0" max="100" value={start} aria-label="Slide between before and after" />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.cmp').forEach((el) => {
+    const input = el.querySelector('input')!;
+    input.addEventListener('input', () => el.style.setProperty('--x', `${input.value}%`));
+  });
+</script>

@@ -68,7 +68,7 @@ const bgVars =
               <div class:list={['scene', { on: i === 0 }]}>
                 <div class="media">
                   {p.data.bandMedia === 'video' ? (
-                    <Trailer label="" />
+                    <Trailer scene label="" name={p.data.video} poster={p.data.video ? p.data.wide : undefined} />
                   ) : p.data.code ? (
                     <Code code={p.data.code} style={`background:${p.data.dark}`} />
                   ) : p.data.wide ? (

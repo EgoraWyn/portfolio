@@ -40,7 +40,7 @@ const facts = d.facts.filter((f) => !f.todo || import.meta.env.DEV);
       )}
     </div>
     <div class="media">
-      {d.bandMedia === 'video' && <Trailer />}
+      {d.bandMedia === 'video' && (d.video ? <Trailer name={d.video} poster={d.wide} label={`${d.title} gameplay`} /> : <Trailer />)}
       {d.bandMedia === 'code' && <Code code={d.bandCode ?? d.code} style={`background:${d.dark}`} />}
       {d.bandMedia === 'image' && d.wide && (
         <Picture src={d.wide} formats={['avif', 'webp']} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1100px) 100vw, 62vw" alt={d.wideAlt} loading="eager" fetchpriority="high" />

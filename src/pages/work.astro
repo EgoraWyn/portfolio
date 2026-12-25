@@ -4,16 +4,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getProjects, projectHref, type Project } from '../lib/content';
 
 const all = await getProjects();
-const main = all.filter((p) => p.data.work.section === 'main');
-const protos = all.filter((p) => p.data.work.section === 'prototypes');
+const groups = ([
+  ['games', 'Games'],
+  ['reworks', 'Reworks of friends’ games'],
+  ['tools', 'Tools'],
+  ['earlier', 'Jam and first-year games'],
+] as const)
+  .map(([id, title]) => ({ title, rows: all.filter((p) => p.data.work.section === id) }))
+  .filter((g) => g.rows.length > 0);
+const ordered = groups.flatMap((g) => g.rows);
+const no = (p: Project) => String(ordered.indexOf(p) + 1).padStart(2, '0');
 /** Rows link unless the project has neither a page nor an external URL. */
 const rowHref = (p: Project) => (p.data.external && !p.data.href ? undefined : projectHref(p));
 ---
 <BaseLayout title="Work" description="Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new." current="work">
   <section class="page-title rv"><h1>Work</h1><p>Games I shipped with a team, tools I built for myself and others, and prototypes where I tried something new.</p></section>
-  {[main, protos].map((rows, k) => (
+  {groups.map(({ title, rows }, k) => (
     <>
-      {k === 1 && <h2 class="work-sub mono rv">Prototypes</h2>}
+      <h2 class="work-sub mono rv">{title}</h2>
       <section class="index rv">
         {k === 0 && <div class="head mono"><span>No.</span><span></span><span>Project</span><span>Role</span><span>Notable work</span><span class="r">Link</span></div>}
         {rows.map((p) => {
@@ -21,7 +29,7 @@ const rowHref = (p: Project) => (p.data.external && !p.data.href ? undefined : p
           const Tag = href ? 'a' : 'div';
           return (
             <Tag class="row" href={href} style={`--c:${p.data.color}`}>
-              <span class="n mono">{p.data.work.no}</span>
+              <span class="n mono">{no(p)}</span>
               {p.data.work.thumbCode ? (
                 <div class="code" aria-hidden="true">{p.data.work.thumbCode}</div>
               ) : p.data.wide ? (

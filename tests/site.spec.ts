@@ -16,7 +16,7 @@ test('landing renders the name, pitch, tiles and the first project', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Egora');
   await expect(page.locator('.who')).toContainText('spring 2027 internship');
-  await expect(page.locator('#rail .tile')).toHaveCount(7);
+  await expect(page.locator('#rail .tile')).toHaveCount(6);
   await expect(page.locator(panel)).toHaveText('Limbival');
   await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('Strategy pattern');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');

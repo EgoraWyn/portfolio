@@ -13,9 +13,10 @@ tag: Game — Windows
 link: { label: 'Play on itch.io ↗', url: 'https://egora.itch.io/lasttrain' }
 order: 5
 featured: true
-kicker: Project 05 · Train management game
+kicker: Train management game
 summary: Our first-year final project. A disaster chases the last train, and you keep it running by building wagons, assigning workers and turning wood into coal.
-bandMedia: image
+bandMedia: video
+video: last-train
 facts:
   - { label: Role, value: Developer }
   - { label: Team, value: 'Four — two artists, a designer, me' }
@@ -24,8 +25,7 @@ facts:
   - { label: Stack, value: 'Unity 2022 · C# · DOTween' }
   - { label: Play, value: 'itch.io ↗', href: 'https://egora.itch.io/lasttrain' }
 work:
-  section: main
-  no: '05'
+  section: earlier
   role: Developer, first-year team
   notable: Resource economy, component-based wagons
 tech:
@@ -46,7 +46,8 @@ panelCode: |-
   }
 ---
 import { Picture } from 'astro:assets';
-import shot from '../../assets/img/train.jpg';
+import converter from '../../assets/img/train-converter-and-collectors.jpg';
+import market from '../../assets/img/train-market-resources-tab.jpg';
 
 <Section label="01 — Economy" title="Wood, coal and a full train" id="economy">
 The train moves on its own. You buy wagons from the market — collectors for wood and scrap, a converter that turns wood into coal, storage and sleeping cars — and assign people to work them. Coal burns from the best grade down, and the grade sets the engine's power. When storage is full the train slows down; if the disaster behind it catches up, the run is over.
@@ -56,8 +57,11 @@ We were four: Incuboo and kothe24 drew it, Mehmet Ali Atik designed it, and I pr
 Every resource change goes through one manager. It adds only what fits in storage, and it raises an event once when the train goes over or back under capacity, which the train listens to for the slowdown.
 
 <Fragment slot="figure">
-  <Picture src={shot} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A collector wagon behind the locomotive, with resources, speed and population in the HUD" />
-  <figcaption>The HUD tracks wood, scrap, coal, speed, population and weight.</figcaption>
+  <div class="grid2">
+    <Picture src={converter} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="A wood collector, a coal converter and a scrap collector coupled behind the locomotive" />
+    <Picture src={market} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The market's Resources tab with the coal converter, scrap collector and wood collector" />
+  </div>
+  <figcaption>Collectors and a converter on the train; the market where you buy them. The HUD tracks wood, scrap, coal, speed, population and weight.</figcaption>
 </Fragment>
 </Section>
 

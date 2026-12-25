@@ -1,16 +1,41 @@
 ---
 import { getImage } from 'astro:assets';
-import poster from '../assets/img/lim1.jpg';
+import type { ImageMetadata } from 'astro';
+import limbivalPoster from '../assets/img/lim1.jpg';
 
-/** Muted, looping Limbival trailer (compressed, silent). */
+/** Muted, looping project video (compressed, silent), served from /public/media/<name>.webm|.mp4.
+ *  Nothing downloads until it's needed: in a page it starts when it scrolls into view;
+ *  with `scene` (landing) src/scripts/landing.ts plays it while its project is active.
+ *  With reduced motion the poster stays and the video gets controls instead. */
 interface Props {
   class?: string;
   label?: string;
+  /** File name in /public/media without extension. Defaults to the Limbival trailer. */
+  name?: string;
+  poster?: ImageMetadata;
+  scene?: boolean;
 }
-const { class: cls, label = 'Limbival gameplay trailer' } = Astro.props;
+const { class: cls, label = 'Limbival gameplay trailer', name = 'limbival', poster = limbivalPoster, scene = false } = Astro.props;
 const posterImg = await getImage({ src: poster, width: 1280, format: 'webp' });
 ---
-<video class={cls} muted loop autoplay playsinline preload="metadata" poster={posterImg.src} aria-label={label || undefined}>
-  <source src="/media/limbival.webm" type="video/webm" />
-  <source src="/media/limbival.mp4" type="video/mp4" />
+<video class={cls} muted loop playsinline preload="none" poster={posterImg.src} aria-label={label || undefined} data-play={scene ? 'scene' : 'inview'}>
+  <source src={`/media/${name}.webm`} type="video/webm" />
+  <source src={`/media/${name}.mp4`} type="video/mp4" />
 </video>
+
+<script>
+  const videos = document.querySelectorAll<HTMLVideoElement>('video[data-play="inview"]');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    videos.forEach((v) => (v.controls = true));
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach(({ target, isIntersecting }) => {
+        const v = target as HTMLVideoElement;
+        if (isIntersecting) v.play().catch(() => { v.controls = true; });
+        else v.pause();
+      }),
+      { rootMargin: '120px' },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+</script>

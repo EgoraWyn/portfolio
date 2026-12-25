@@ -35,10 +35,21 @@ if (rail && field) {
     rail.classList.toggle('static', tiles.length <= per);
   };
 
+  // Only the active project's video downloads and plays.
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const playScene = (i: number) =>
+    scenes.forEach((s, k) => {
+      const v = s.querySelector('video');
+      if (!v) return;
+      if (k === i && !still) v.play().catch(() => {});
+      else v.pause();
+    });
+
   const activate = (i: number) => {
     const d = tiles[i].dataset;
     tiles.forEach((t, k) => t.classList.toggle('on', k === i));
     scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+    if (i !== current) playScene(i);
     field.style.setProperty('--c', d.color!);
     // Project colour for surrounding chrome (the launcher tints its viewer title bar with it).
     (document.getElementById('y2') ?? document.documentElement).style.setProperty('--pc', d.color!);
@@ -99,5 +110,6 @@ if (rail && field) {
     if (e.key === 'ArrowLeft') fprev ? go(-1) : prev.click();
   });
   addEventListener('resize', update);
+  playScene(current);
   update();
 }

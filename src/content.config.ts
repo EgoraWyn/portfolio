@@ -36,7 +36,7 @@ const projects = defineCollection({
       link,
       order: z.number(),
       featured: z.boolean().default(true),
-      /** Project page band kicker, e.g. "Project 01 · First-person arena game". */
+      /** Project page band kicker, e.g. "First-person arena game". */
       kicker: z.string().optional(),
       summary: z.string(),
       /** Landing info panel: short tech / systems lines, taken from the project page. */
@@ -56,13 +56,14 @@ const projects = defineCollection({
         .default([]),
       /** Band media: trailer video, the wide image, or the code card. */
       bandMedia: z.enum(['video', 'image', 'code']).default('image'),
+      /** Video for bandMedia 'video': file name in /public/media (no extension); poster is `wide`. Defaults to the Limbival trailer. */
+      video: z.string().optional(),
       /** No own page: tiles and rows link to `href` instead. */
       external: z.boolean().default(false),
       href: z.string().optional(),
       /** Row on /work/. */
       work: z.object({
-        section: z.enum(['main', 'prototypes']),
-        no: z.string(),
+        section: z.enum(['games', 'reworks', 'tools', 'earlier']),
         role: z.string(),
         notable: z.string(),
         /** Short code shown instead of a thumbnail. */
