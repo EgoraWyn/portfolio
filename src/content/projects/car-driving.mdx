@@ -4,17 +4,18 @@ sub: Co-op horde · Burst + Mirror
 role: Programmer
 color: '#c7862a'
 dark: '#94621c'
-img: ../../assets/img/horde.jpg
-wide: ../../assets/img/horde.jpg
-wideAlt: A stress test with a dense horde of sprite enemies around the jeep
+img: ../../assets/img/car-horde.jpg
+wide: ../../assets/img/car-horde.jpg
+wideAlt: The jeep surrounded by a field full of red enemies
 panel: shot
 tag: Discontinued — tech prototype
 link: { label: 'Watch the stress test ↗', url: 'https://youtu.be/D_wem495Sy0' }
-order: 2
+order: 4
 featured: true
 kicker: Four-player co-op prototype
 summary: A four-player online co-op game where cargo robots escape across a planet in an open jeep while a huge horde chases them. We dropped it as a game, but the horde and network code are the most technical work I have.
-bandMedia: image
+bandMedia: video
+video: car-driving
 facts:
   - { label: Role, value: 'Sole programmer' }
   - { label: 3D art, value: kothe24 }
@@ -27,10 +28,6 @@ work:
   section: games
   role: Sole programmer
   notable: Burst horde, GPU-instanced sprites, Mirror netcode
-  thumbCode: |-
-    [BurstCompile]
-    struct HordeMoveJob
-      : IJobParallelFor
 tech:
   - 'Horde in NativeArrays, steered by Burst jobs at 30 Hz'
   - 'Density-field steering on a 384 × 384 grid instead of enemy-to-enemy checks'
@@ -49,11 +46,21 @@ panelCode: |-
 ---
 import { Picture } from 'astro:assets';
 import atlas from '../../assets/img/horde-atlas.jpg';
+import driver from '../../assets/img/car-driver.jpg';
+import windowShot from '../../assets/img/car-window.jpg';
 
 <Section label="01 — Context" title="Why a dropped game is here" id="context">
 Up to four players drive an open jeep across open terrain, shoot from the seats and the roof, and keep the engine alive while an endless horde closes in. One player hosts over Steam.
 
 I programmed it alone, and kothe24 made the 3D art. Our team applied to Gamedevist DeepJam with it and was accepted, then dropped it because it wasn't fun enough, and took Limbival to the jam instead. The two games share nothing. The game is discontinued; the horde and the netcode are why it's on this page.
+
+<Fragment slot="figure">
+  <div class="grid2">
+    <Picture src={driver} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Driving the jeep into a line of enemies, seen from the driver's seat" />
+    <Picture src={windowShot} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Leaning out of the jeep and firing a pistol at the horde" />
+  </div>
+  <figcaption>From the driver's seat, and leaning out to shoot.</figcaption>
+</Fragment>
 </Section>
 
 <Section label="02 — Horde" title="A horde in native arrays" id="horde">

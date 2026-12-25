@@ -1,0 +1,101 @@
+---
+title: Nuri
+sub: LLM shopkeeper · Unity
+role: Programmer
+color: '#3f7350'
+dark: '#27503a'
+img: ../../assets/img/nuri-tile.jpg
+wide: ../../assets/img/nuri.jpg
+wideAlt: Nuri, an old shopkeeper in a flat cap, leaning on his counter with three priced tickets beside him and a text box to talk to him
+panel: shot
+tag: In development — LLM in a game
+link: { label: 'How the prices stay safe', url: '/projects/nuri/#till' }
+order: 3
+featured: true
+kicker: A shopkeeper you can argue with
+summary: Type anything you like to Nuri and try to talk his prices down. He answers in Turkish, out loud, from a language model running on the player's own computer. The model writes his words, but it can't touch the prices.
+bandMedia: image
+facts:
+  - { label: Role, value: 'Programmer, for a course on AI in games' }
+  - { label: Stack, value: 'Unity 6 · C# · llama.cpp · Gemma 4' }
+  - { label: Dates, value: 'Dec 2026 – present' }
+  - { label: Status, value: 'Prototype in the Unity Editor, no public build yet' }
+work:
+  section: games
+  role: Programmer, course project
+  notable: Local LLM behind a grammar, prices owned by code, fallback without the model
+tech:
+  - 'Gemma 4 runs on the player’s computer: no cloud, no API key, no cost per message'
+  - 'A grammar limits every answer to three labels and one short reply'
+  - 'Code owns prices, discounts and payment, whatever the model says'
+  - 'If the model is slow, missing or crashes, a word list keeps the shop open'
+  - 'Enemy squads use a GOAP planner with sight, hearing and memory, no LLM'
+panelCode: |-
+  if (used.Contains(r.approach)) return Verdict.AlreadyHeard;
+  if (!r.good) return Verdict.Nothing;
+  used.Add(r.approach);
+  if (discount >= MaxDiscountPercent) return Verdict.Nothing;
+  discount = Math.Min(MaxDiscountPercent, discount + StepPercent);
+  return Verdict.Cheaper;
+---
+import { Picture } from 'astro:assets';
+import platform from '../../assets/img/nuri-platform.jpg';
+import enemy from '../../assets/img/nuri-enemy.jpg';
+
+<Section label="01 — Idea" title="Haggling in your own words" id="idea">
+Nuri runs a shop in an Istanbul metro station, in a small first-person shooter I'm making for a course on AI in games. He sells a rifle, a medkit and a ticket. You type to him: beg, joke, flatter, trade a story or threaten him. A good argument he hasn't heard yet earns a discount. A threat raises the price, and a second one closes the shop for a while.
+
+The first idea was to put the model behind enemy radio chatter. I chose a shopkeeper instead because it was simpler.
+
+<Fragment slot="figure">
+  <Picture src={platform} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="Nuri's lit booth seen from the metro platform" />
+  <figcaption>The booth from the platform.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Prices" title="The model talks, the code sells" id="till">
+The model reads the message and answers three questions: which item is this about, what kind of approach is it, and is the argument any good? Then it writes one reply. There is no field for a price, so it can't set one.
+
+The till is ordinary code. One good, new argument takes 25% off, and the total stops at 50%. Payment always uses the till's number. If Nuri's sentence mentions a price that isn't true, the game asks him once more and tells him why, then corrects the known wrong amounts itself.
+
+<Fragment slot="figure">
+  <Code code={`if (r.approach == Approach.Threat)
+{
+    threats++;
+    discount -= StepPercent;
+    return Shut ? Verdict.Shut : Verdict.FirstThreat;
+}
+if (r.approach == Approach.Plain) return Verdict.Nothing;
+if (used.Contains(r.approach)) return Verdict.AlreadyHeard;
+if (!r.good) return Verdict.Nothing;
+used.Add(r.approach);
+if (discount >= MaxDiscountPercent) return Verdict.Nothing;
+discount = Math.Min(MaxDiscountPercent, discount + StepPercent);
+return Verdict.Cheaper;`} />
+  <figcaption>MerchantTill.cs: the whole deal, decided without the model.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Reliability" title="When the model misbehaves" id="reliability">
+- **It thought out loud.** With only a JSON schema, the model returned nothing usable in 10 of 24 tries. A grammar now allows nothing but the three labels and one reply of up to 190 characters.
+- **It crashed the editor.** The library I started with ran inside Unity, and a cancelled question could hang everything. The model now runs in its own process, so if it dies the game doesn't.
+- **He repeated himself.** He was never told the prices, your money or what had been said. Every message now carries the real state of the shop and the last six exchanges.
+- **It isn't there.** With no model, or no answer within 12 seconds, a word list takes over. He sells at the current price and gives no discounts.
+
+On my laptop (RTX 3060, 6 GB) an answer takes about 0.7 to 1.5 seconds, measured over a small number of tries. He still says odd things sometimes, and I haven't yet run a proper accuracy test on the current model.
+</Section>
+
+<Section label="04 — Enemies" title="Squads that plan" id="enemies">
+The rest of the station is guarded by squads, and those don't use a language model. Each enemy sees, hears and remembers, and a GOAP planner searches backwards from a goal to pick its actions. I kept rejecting versions that looked indecisive in play. A scripted fight measured the changes: in one scenario, over two runs, hurt squads went from aiming at the player 7% of the time they could see them to 80%.
+
+<Fragment slot="figure">
+  <Picture src={enemy} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="An enemy kneeling beside a pillar and firing a rifle in a greybox metro station" />
+  <figcaption>An enemy firing from cover, in an earlier greybox build.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="05 — Process" title="What I did, and what I built on" id="ai">
+AI coding agents wrote the code. I set the rules of the shop, compared models and voices, and play-tested until both Nuri and the squads behaved.
+
+The first-person controller and weapons come from KINEMATION's FPS Animation Framework demo. Nuri's body was generated with Tripo. The model is Google's Gemma 4 on llama.cpp. His voice is computer-generated: Pocket TTS by Kyutai with a Turkish version by wite-tech (CC BY 4.0), and Supertonic for English.
+</Section>

@@ -1,0 +1,84 @@
+---
+title: CapsuleKit
+sub: Steam art tool · web
+role: Author
+color: '#8a7a1f'
+dark: '#5c5114'
+img: ../../assets/img/capsulekit-tile.jpg
+wide: ../../assets/img/capsulekit.jpg
+wideAlt: Limbival's background, character and logo on the left, and the nine Steam images made from them on the right
+panel: shot
+tag: Tool — in your browser
+link: { label: 'Open CapsuleKit ↗', url: 'https://capsulekit.egoradev.com' }
+order: 6
+featured: true
+kicker: Free web tool
+summary: Steam asks for your game's art in nine different shapes. Drop in the artwork and the title, and CapsuleKit makes all nine, then shows them on Steam pages beside real games. Your art never leaves the browser.
+bandMedia: image
+facts:
+  - { label: Role, value: Author }
+  - { label: Stack, value: 'React · TypeScript · Cloudflare Workers' }
+  - { label: Status, value: 'Live since December 2026' }
+  - { label: Try it, value: 'capsulekit.egoradev.com ↗', href: 'https://capsulekit.egoradev.com' }
+work:
+  section: tools
+  role: Author
+  notable: Finds the subject of the art and lays out nine images around it
+tech:
+  - 'Finds what matters in the artwork without a machine-learning model'
+  - 'Tries title sizes and positions, and offers up to four layouts per image'
+  - 'Leaves an image alone once you have changed it yourself'
+  - 'Warns when a title is too small to read at the size players see'
+  - 'Keeps showing older Steam data if Steam stops answering'
+panelCode: |-
+  // Square root stops one very heavily voted tag
+  // from drowning the rest.
+  const weight = Math.sqrt(tag.weight);
+  sumSquares += weight * weight;
+  dot += weight * (wanted.get(tag.id) ?? 0);
+---
+import { Picture } from 'astro:assets';
+import board from '../../assets/img/capsulekit-board.jpg';
+
+<Section label="01 — Problem" title="One picture, nine shapes" id="why">
+A Steam page needs images from a tiny search result to a banner 3,840 pixels wide. Cropping one picture nine times by hand is slow, and a title that looks great on a poster can be unreadable at 120 pixels.
+
+CapsuleKit starts with all nine already laid out. You fix the ones you disagree with, and it leaves those alone from then on.
+
+<Fragment slot="figure">
+  <Picture src={board} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="All Steam images of Limbival on one board, with the layers on the left" />
+  <figcaption>Limbival's art on the board. Layers on the left, every size at once.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Layout" title="Finding what matters" id="layout">
+The tool looks for the part of the artwork that stands out from its surroundings in colour and edges, at three scales. Then it tries different title sizes and nine positions for each shape. A layout loses points for covering the subject, cutting it off, or putting the title on a busy background.
+
+If the guess is wrong, you drag one ring to the right place and all nine follow.
+</Section>
+
+<Section label="03 — Preview" title="Beside real games" id="preview">
+The part I cared about most is seeing your art where players see it: in search, on the front page and in the library, next to other games. Steam's own ranking is private, so CapsuleKit picks neighbours by how closely their tags match yours. That's an approximation, and the tool says so.
+
+<Fragment slot="figure">
+  <Code code={`for (const tag of game.tags) {
+  // Square root stops one very heavily voted tag from drowning the rest.
+  const weight = Math.sqrt(tag.weight);
+  sumSquares += weight * weight;
+  dot += weight * (wanted.get(tag.id) ?? 0);
+}
+if (!dot) return 0;
+const similarity = dot / (Math.sqrt(sumSquares) * wantedLength);`} />
+  <figcaption>similar.ts: how alike two games are, by their tags.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="04 — Redesign" title="Throwing the first designs away" id="design">
+The first versions worked, but they were crowded and hard to start with. I had several designs made side by side, picked parts from different ones and rebuilt it around a simpler start: two files in, every image out.
+
+Then I used it and noticed that new pictures sometimes didn't show up as layers. Any file that happened to have the exact size of a Steam image was treated as finished. Now everything you add is a layer unless you clearly mean otherwise.
+</Section>
+
+<Section label="05 — Process" title="Working with AI" id="ai">
+AI coding agents wrote most of the code. I chose the features and the design, tested it with my own game's art and sent back what didn't work.
+</Section>

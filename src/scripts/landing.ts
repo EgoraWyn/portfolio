@@ -23,7 +23,9 @@ if (rail && field) {
 
   const step = () => tiles[0].getBoundingClientRect().width + (parseFloat(getComputedStyle(track).columnGap) || 16);
   // Tiles that fit in the track, measured, so CSS can size tiles any way it likes.
-  const perView = () => Math.max(1, Math.round((track.clientWidth + 1) / step()));
+  const gap = () => parseFloat(getComputedStyle(track).columnGap) || 16;
+  // Only whole tiles count: a cut-off last tile must keep the paging arrows.
+  const perView = () => Math.max(1, Math.floor((track.clientWidth + gap() + 1) / step()));
 
   const update = () => {
     const per = perView();

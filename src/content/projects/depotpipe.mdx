@@ -1,0 +1,95 @@
+---
+title: DepotPipe
+sub: Steam uploader · Rust
+role: Author
+color: '#b06a1c'
+dark: '#7a4811'
+img: ../../assets/img/depotpipe-tile.png
+wide: ../../assets/img/depotpipe.png
+wideAlt: DepotPipe after a finished upload, with the build number and a green Uploaded message
+panel: shot
+tag: Tool — desktop app
+link: { label: 'Download on GitHub ↗', url: 'https://github.com/EgoraWyn/depotpipe' }
+order: 5
+featured: true
+kicker: Free and open-source desktop app
+summary: Uploading a game to Steam usually means editing script files and running Valve's command-line tool. DepotPipe does it from one window, or from one command. It's free and open source.
+bandMedia: video
+video: depotpipe
+facts:
+  - { label: Role, value: Author }
+  - { label: Stack, value: 'Rust · Slint · SteamCMD' }
+  - { label: Status, value: 'Version 0.2.0, December 2026' }
+  - { label: Tested, value: 'Linux by hand, Windows and macOS only by automated builds' }
+  - { label: Source, value: 'GitHub ↗', href: 'https://github.com/EgoraWyn/depotpipe' }
+  - { label: Trailer, value: 'YouTube, 1 minute ↗', href: 'https://youtu.be/IoRHW54jPcM' }
+work:
+  section: tools
+  role: Author, open source
+  notable: Answers Steam's login prompts, checks builds before upload, safe for scripts
+tech:
+  - 'Runs SteamCMD in a real terminal session, so login prompts work'
+  - 'Finds missing folders and duplicate depot IDs before uploading'
+  - 'Passwords are removed from the log and never appear in the process list'
+  - 'The upload command does nothing unless you confirm it'
+  - 'Tested against the real SteamCMD on three systems for every change'
+panelCode: |-
+  match (is_build, self.success, self.error) {
+      (true, Some(success), _) => success,
+      // A clean exit code alone does not prove
+      // that a build was made.
+      (true, None, Some(error)) => Outcome::Failed(error),
+---
+import { Picture } from 'astro:assets';
+import phone from '../../assets/img/depotpipe-phone.png';
+import checks from '../../assets/img/depotpipe-checks.png';
+import cli from '../../assets/img/depotpipe-cli.png';
+
+<Section label="01 — Why" title="One window instead of three script files" id="why">
+MacPipeGUI by SakneDev shows how pleasant uploading a game can be on a Mac. I wanted the same on Linux, so I made my own app from scratch for Linux, Windows and macOS.
+
+You add a game, point each depot at its folder and press Upload. Before anything is sent, DepotPipe checks for the mistakes that waste an evening, such as an empty folder or the same depot ID used twice.
+
+<Fragment slot="figure">
+  <Picture src={checks} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="DepotPipe listing a missing build folder and a duplicate depot ID" />
+  <figcaption>Problems show up before the upload starts. The games shown are placeholders.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Prompts" title="The line that never ends" id="prompts">
+When Steam wants you to confirm a login on your phone, its tool prints "Waiting for confirmation..." and doesn't finish the line until you have done it. A program that reads line by line shows nothing at exactly the moment you have to act.
+
+DepotPipe runs the tool inside a real terminal session and also reads the unfinished line. It shows a phone notice straight away, and there's a test for it.
+
+<Fragment slot="figure">
+  <Picture src={phone} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="DepotPipe asking the user to confirm the login in the Steam app" />
+</Fragment>
+</Section>
+
+<Section label="03 — Trust" title="Not believing a clean exit" id="trust">
+SteamCMD can stop without an error and still not have made a build. So DepotPipe only says "Uploaded" after it has seen Steam's own success message.
+
+<Fragment slot="figure">
+  <Code code={`match (is_build, self.success, self.error) {
+    (true, Some(success), _) => success,
+    // A clean exit code alone does not prove that a build was made.
+    (true, None, Some(error)) => Outcome::Failed(error),
+    (true, None, None) => {
+        Outcome::Failed(format!("SteamCMD stopped without
+            finishing the build (exit code {exit_code})."))
+    }`} />
+  <figcaption>steamcmd.rs, line breaks added.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="04 — Scripts" title="Safe to hand to a script" id="cli">
+Everything also works as a command, for build scripts and AI agents. That makes accidents more likely, so `upload` only shows what it would do until you add `--yes`, it never puts a build live unless you ask, and it never asks for a password.
+
+<Fragment slot="figure">
+  <Picture src={cli} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="DepotPipe's check, test and upload commands in a terminal" />
+</Fragment>
+</Section>
+
+<Section label="05 — Process" title="Working with AI" id="ai">
+AI coding agents wrote most of the code. I decided what it should do and what to leave out, chose the look and rejected the first trailer.
+</Section>
