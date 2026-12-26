@@ -111,10 +111,10 @@ const bgVars =
               data-title={p.data.title}
             >
               <div class="sq" style={`--c:${p.data.color}`}>
-                {p.data.code ? (
-                  <pre aria-hidden="true">{p.data.code}</pre>
-                ) : p.data.img ? (
+                {p.data.img ? (
                   <Picture src={p.data.img} formats={['avif', 'webp']} widths={[240, 480]} sizes="(max-width: 960px) 45vw, 220px" alt="" style={`object-position:${p.data.pos}`} />
+                ) : p.data.code ? (
+                  <pre aria-hidden="true">{p.data.code}</pre>
                 ) : null}
               </div>
               <h3>{p.data.title}</h3>
