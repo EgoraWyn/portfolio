@@ -5,39 +5,22 @@ role: Author
 color: '#2c3e8f'
 dark: '#1d2a66'
 img: ../../assets/img/tile-reload.jpg
-panel: code
-code: |-
-  // Reads only the cached snapshot: this runs on
-  // the watcher's background thread too, where
-  // touching EditorPrefs throws and kills event
-  // dispatch for the rest of the session.
-  if (_watchedScope == (int)RefreshScope.AllAssets)
-  {
-      return true;
-  }
-bandCode: |-
-  UnityAutoReload.cs
-
-  // Reads only the cached snapshot: this runs on the
-  // watcher's background thread too, where touching
-  // EditorPrefs throws and kills event dispatch for
-  // the rest of the session.
-  if (_watchedScope == (int)RefreshScope.AllAssets)
-  {
-      return true;
-  }
+wide: ../../assets/img/reload.jpg
+wideAlt: A number edited in a spreadsheet file on the left, and Unity on the right showing the taller bar 0.3 seconds later
+panel: shot
 tag: Tool — Unity Editor package
 link: { label: 'Source on GitHub ↗', url: 'https://github.com/EgoraWyn/unity-auto-reload' }
 order: 12
 featured: true
 kicker: Unity Editor package
-summary: On Linux, Unity often doesn't notice when you save a script or a spreadsheet in another program. This package notices for it, so your change is in the editor a moment after you save.
-bandMedia: code
+summary: Save a script or a spreadsheet in another program, and it's in Unity a moment later, without going back and refreshing. Made for Linux, where Unity can miss those changes.
+bandMedia: video
+video: auto-reload
 facts:
   - { label: Role, value: Author }
   - { label: Stack, value: 'C# · Unity Editor API' }
   - { label: Dates, value: 'May – Jul 2026' }
-  - { label: Tested, value: 'Unity 6.3 on Arch-based Linux' }
+  - { label: Tested, value: 'Unity 6.3 and 6.7 on Arch-based Linux' }
   - { label: Licence, value: 'MIT' }
   - { label: Source, value: 'GitHub ↗', href: 'https://github.com/EgoraWyn/unity-auto-reload' }
 work:
@@ -45,17 +28,22 @@ work:
   role: Author, open source
   notable: Notices saved files Unity misses on Linux, recovers when its own watcher dies
 tech:
+  - 'A saved spreadsheet shows up in about 0.4 seconds, measured over ten saves'
   - 'Watches the project for files saved in other programs'
   - 'Checks file times as a backup, because Linux can drop events'
   - 'Remembers what it has seen when Unity reloads its code'
   - 'Restarts a dead watcher, and falls back if that keeps failing'
   - 'Scripts only, everything, or just the file types you choose'
 ---
+import { Picture } from 'astro:assets';
+import settings from '../../assets/img/reload-settings.png';
 
 <Section label="01 — Why" title="Save, and nothing happens" id="how">
 I work on Linux and write code outside Unity. With Unity 6.3, scripts and CSV files I saved there often didn't show up until I refreshed by hand. That gets old quickly when a game reads its items from a spreadsheet.
 
 The package watches the project's files and tells Unity to refresh. It waits a moment after the last change first, so saving ten files causes one refresh.
+
+In the video, the same spreadsheet edit is made with the package off and then on. With its spreadsheet preset, a save reached Unity after 0.39 seconds (the median of ten). With the default settings it was 1.34. A changed script takes longer, because Unity has to compile it.
 
 <Fragment slot="figure">
   <Flow steps={[
@@ -95,6 +83,11 @@ On Linux that backup check is on from the start. It looks once a second, not on 
 
 <Section label="04 — Use" title="Using it" id="use">
 Add the Git URL from the [repository](https://github.com/EgoraWyn/unity-auto-reload) in Unity's Package Manager. The settings are under Tools. It watches scripts by default, and there's a preset for spreadsheets. It's switched on by default on Linux and off on other systems.
+
+<Fragment slot="figure">
+  <Picture src={settings} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="The settings window with file types, the watcher, the backup check and two presets" />
+  <figcaption>The settings, with the spreadsheet preset chosen.</figcaption>
+</Fragment>
 </Section>
 
 <Section label="05 — Process" title="Working with AI" id="ai">
