@@ -17,19 +17,19 @@ bandMedia: video
 facts:
   - { label: Role, value: Sole programmer }
   - { label: Team, value: 'Cryers For The Future, six people' }
-  - { label: Stack, value: 'Unity 6 · C# · Steamworks' }
+  - { label: Stack, value: 'Unity 6 · C# · Steamworks · FMOD' }
   - { label: Status, value: 'Free demo on Steam since 19 Oct 2026 ↗', href: 'https://store.steampowered.com/app/2780750/' }
   - { label: Dates, value: 'Oct 2025 – present' }
 work:
   section: games
   role: Sole programmer, team of six
-  notable: Designer tools, Steam leaderboards and cloud saves, 236 test cases
+  notable: 22 limbs on one controller, combat feel, crash-safe saves, Steam leaderboards
 tech:
-  - 'Strategy pattern: nine attack action types (melee, projectile, grapple, shield…) behind one Execute()'
-  - 'Limbs are data: one controller runs every arm from ordered attack-slot assets'
-  - 'Four input modes per slot: click, hold to charge, hold to fire, burst'
-  - 'Modular triggers on hit, kill or miss, and eleven leg powers behind one interface'
-  - 'Steam leaderboards and cloud saves, 236 Play Mode tests, balance tools for the designers'
+  - '22 limbs run on one controller: each limb is a list of attacks, not a class'
+  - 'A hit freezes and bends the enemy, and the drawn arm catches up afterwards'
+  - 'Saves survive a crash and two computers that disagree'
+  - 'Steam leaderboards, 15 languages, controller and DualSense support'
+  - 'Editor tools let the designer balance waves and limbs without code'
 panelCode: |-
   public abstract class AttackActionData : ScriptableObject
   {
@@ -44,67 +44,97 @@ import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';
 import lim4 from '../../assets/img/lim4.jpg';
 
-<Section label="01 — Scope" title="What I built">
-As the only programmer, everything that runs is my responsibility: combat and the limb and mastery systems, enemy AI, the drag-and-drop inventory, controller support, localization into 15 languages, Steam leaderboards and cloud saves, and the tools the rest of the team uses to add and balance content without waiting for me. The 3D art is by kothe24.
+<Section label="01 — Game" title="Fight with whatever limb you find" id="game">
+Limbival is an arena roguelite. You swap your own limbs for stranger ones: a chainsaw, a frog head, a bee stinger. Each one fights in its own way, and between waves you spend tickets on new ones.
+
+We're six people, and I'm the only programmer. The 3D art is by kothe24. The free demo has 11 limbs, and the full game in development has 22.
 
 <Fragment slot="figure">
   <div class="grid2">
-    <Picture src={lim2} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Limbival combat from the demo build" />
-    <Picture src={lim4} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The Limbival shop from the demo build" />
+    <Picture src={lim2} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Limbival combat from the demo" />
+    <Picture src={lim4} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The Limbival shop from the demo" />
   </div>
-  <figcaption>Combat and the shop from the demo build.</figcaption>
+  <figcaption>Combat and the shop, from the demo.</figcaption>
 </Fragment>
 </Section>
 
-<Section label="02 — Tools" title="Tools for the designers" id="csv">
-Most of the game's numbers are balanced by our designer, and every sound is placed by our audio designer, through tools I built for them:
+<Section label="02 — Limbs" title="22 limbs, one controller" id="limbs">
+A limb isn't a class. It's an ordered list of attacks stored as data, and one controller plays any of them. Eight kinds of attack, four ways to press the button and seven effects on hit, kill or miss combine freely, so a new limb is mostly new data and drawings.
 
-- **CSV tables.** Passive items, mastery tasks, rarity multipliers and shop weights live in spreadsheets (67 item rows and 82 mastery tasks right now). The game parses them at load time, and validators in the editor catch what neither side can see alone — for example a mastery task that waits for a stat no reward ever grants.
-- **Wave Balance Table.** An editor window with eight tabs that previews every wave through the game's own roll and split code, so the designer sees ticket budgets, gold and enemy mixes before playing. Edits go straight back to the assets, with Undo.
-- **Limb Balance Table.** Every limb side by side, with estimated sustained DPS at each mastery tier, durability, price and drop rarity. It sorts by any column and exports to CSV.
-- **Limb Audio window.** The audio designer assigns FMOD events per limb attack step, enemy family and game moment. Everything goes into one asset, so audio work never touches gameplay assets.
-- **Damage meter and debug menu.** In play, the meter splits damage by limb, mastery power and passive item and keeps the previous fight next to the current one for comparison. A debug menu with nine tabs, and a separate playtest build profile, let the team jump to any wave, limb or scene.
+Legs work the same way, with eleven powers behind one interface. Using a limb well unlocks its mastery: 80 tasks spread over 20 limbs.
 
-The designer's balance passes come back as data merges, not code changes.
-
-<Fragment slot="figure"><Todo as="box">[Screenshots — Wave Balance Table (Waves tab) and the damage meter during a fight]</Todo></Fragment>
+<Fragment slot="figure">
+  <Code code={`switch (slot.inputMode)
+{
+    case InputMode.Click:
+        StartSlotAttack();
+        break;
+    case InputMode.HoldCharge:
+    case InputMode.BurstCharge:
+        BeginCharge();
+        break;
+    case InputMode.HoldFire:
+        BeginFiring();
+        break;
+}`} />
+  <figcaption>SequenceLimbController.cs: the same path for every arm.</figcaption>
+</Fragment>
 </Section>
 
-<Section label="03 — Performance" title="Enemy AI and the frame rate" id="perf">
-Later waves put 50+ enemies in the arena at once, and the frame rate dropped. Unity Profiler pointed at enemy updates. The fix moved every enemy off its own `Update` into one central registry that ticks them all from a single loop, and added an optional per-enemy update interval with a random offset, so enemies don't all think on the same frame.
+<Section label="03 — Feel" title="Making a drawn arm hit hard" id="feel">
+The arms are hand-drawn, frame by frame. When a hit lands, the enemy freezes for 0.09 to 0.2 seconds depending on the damage, bends away from the point of impact and flashes, and the arm holds for a moment too.
 
-The interval introduced a timer bug: enemies that skipped frames still advanced their attack timers by one frame's worth of time, so they all got slower. Timers now advance by the real time since each enemy's last tick.
-
-<Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">Spreading enemy AI across frames fixed the stutter. It also slowed every enemy down. →</Callout>
-
-<Fragment slot="figure"><Todo as="box">[Profiler capture — before / after, with ms and enemy count]</Todo></Fragment>
-</Section>
-
-<Section label="04 — Steam" title="Leaderboards and cloud saves" id="steam">
-The demo has Steam leaderboards (friends, a monthly global board and a personal best) and cloud saves. Saves are written atomically with a last-known-good backup, and a run interrupted mid-wave restarts from that wave. When the local and cloud copies disagree, the higher revision wins; if that can't decide, the later write wins and the other copy is kept next to it, so nothing is silently lost.
-
-On a gamepad, aim assist slows the camera near targets and only runs when the last input came from the pad. Rumble goes through Steam Input, and DualSense adaptive triggers are driven directly.
-
-<Fragment slot="figure"><Todo as="box">[Screenshot — the in-game leaderboard screen]</Todo></Fragment>
-</Section>
-
-<Section label="05 — Tests" title="236 test cases" id="tests">
-The tests run in Play Mode through a custom runner (`Limbival > Tests > Runner`), grouped into eight suites: mastery, durability, saves, localization, achievements, leaderboards, meta items and the run-end screen. Each runs from the editor window or from the command line in batch mode, and writes its results to JSON. The localization suite checks that placeholders match English, that fonts cover every language's characters, and that number formats follow each language.
-
-<Fragment slot="figure"><Todo as="box">[Runner window after a full run, with the pass count]</Todo></Fragment>
-</Section>
-
-<Section label="06 — Feel" title="Combat feel" id="feel">
-Hand-drawn attack animations are synchronized with the attack phases in code, and hits briefly pause the animation so impacts land with weight.
+Holding the arm caused a problem: the drawing fell behind the attack it belonged to. So when it moves again, it skips ahead by exactly the time it was held.
 
 <Fragment slot="figure">
   <Trailer />
-  <Todo as="caption">[Swap for a short loop of one hit with hit-stop]</Todo>
 </Fragment>
 </Section>
 
-<Section label="07 — Process" title="Working with AI" id="ai">
-I used AI coding agents (Claude Code, Codex) for much of the implementation. My job was to describe the expected behaviour first, review what came back, and check it with tests, playtests and the profiler.
+<Section label="04 — Bug" title="“Borderless” crashed the game" id="borderless">
+We released demo 0.7.0 in the evening. I tried the window modes on the public build, chose Borderless, and it crashed.
 
-<Fragment slot="figure"><Todo as="box">[One bug the AI-written code shipped with, and how you caught it]</Todo></Fragment>
+Two harmless mistakes had met. The names Fullscreen and Borderless had been swapped in all 15 languages for two months, and nobody noticed because both worked. Then we upgraded Unity, and the new version crashes in exclusive fullscreen on Direct3D 12. Choosing "Borderless" now started exactly that mode. Every check before release had started in a window.
+
+The fix was live 68 minutes after the broken build. A test now compares each name with the setting it really stands for.
+
+<Fragment slot="figure">
+  <Code code={`foreach (DisplayWindowMode mode in Enum.GetValues(typeof(DisplayWindowMode)))
+{
+    english.TryGetValue(
+        $"settings.option.WindowMode.{(int)mode}", out string text);
+    if (text != mode.ToString())
+        problems.Add($"{mode} ({(int)mode}) is shown as '{text}'");
+}`} />
+  <figcaption>LocalizationTest.cs, line breaks added.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="05 — Saves" title="Saves that survive a crash" id="steam">
+The game writes a save to a new file first and keeps the last good one, so a crash can't destroy your progress. Quit in the middle of a wave and you continue from that wave.
+
+With Steam Cloud, two computers can disagree. The save with more progress steps wins. If that can't decide, the later one wins, and the other is kept beside it so nothing disappears silently.
+
+The demo also has Steam leaderboards for each version, for friends and for your own runs.
+</Section>
+
+<Section label="06 — Enemies" title="One loop for every enemy" id="perf">
+Late waves send 50 to 80 enemies. They don't update themselves. One central loop runs them all, which keeps the cost in one place and makes it possible to let them think less often.
+
+I tried that, and it slowed every enemy down without a single error. The write-up explains why.
+
+<Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">How skipping frames made every enemy slower →</Callout>
+</Section>
+
+<Section label="07 — Tools" title="Tools for the rest of the team" id="csv">
+Our designer balances the game and our audio designer places every sound, without waiting for me:
+
+- **Wave Balance Table** previews every wave with the game's own rules, before anyone plays it.
+- **Limb Balance Table** puts all limbs side by side with estimated damage, durability and price.
+- **Limb Audio window** assigns sounds to each step of an attack.
+- **Spreadsheets** hold 67 items and the mastery tasks. The editor checks them for mistakes neither side can see alone.
+</Section>
+
+<Section label="08 — Process" title="Working with AI" id="ai">
+AI coding agents (Claude Code, Codex) wrote much of the code. I describe the behaviour first, review what comes back, and check it with tests and by playing. The crash above is why playing matters: the tests didn’t catch it.
 </Section>

@@ -16,9 +16,9 @@ test('landing renders the name, pitch, tiles and the first project', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Egora');
   await expect(page.locator('.who')).toContainText('spring 2027 internship');
-  await expect(page.locator('#rail .tile')).toHaveCount(10);
+  await expect(page.locator('#rail .tile')).toHaveCount(9);
   await expect(page.locator(panel)).toHaveText('Limbival');
-  await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('Strategy pattern');
+  await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('one controller');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
   await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
 });
@@ -160,7 +160,7 @@ test('production build hides placeholders but keeps the draft flag', async ({ pa
   await expect(page.locator('.band dl')).not.toContainText('[add]');
   await page.goto('/notes/staggered-enemy-ai/');
   await expect(page.locator('[data-todo]')).toHaveCount(0);
-  await expect(page.locator('.note-flag')).toContainText('Draft note');
+  await expect(page.locator('.note-flag')).toContainText('illustrative');
 });
 
 test('head has SEO and social tags', async ({ page }) => {
