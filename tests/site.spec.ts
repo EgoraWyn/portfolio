@@ -35,7 +35,7 @@ test('hovering another tile swaps the viewer and the project panel', async ({ pa
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   const before = await page.locator('#y2').evaluate((el) => getComputedStyle(el).getPropertyValue('--pc'));
-  await page.locator('#rail .tile').nth(5).hover();
+  await page.locator('#rail .tile').nth(7).hover();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
   await expect(page.locator('.intro .pinfo:visible a.btn').nth(1)).toHaveAttribute('href', 'https://github.com/EgoraWyn/depotpipe');
   await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/depotpipe/');
@@ -64,7 +64,7 @@ test('inner pages use the Y2K skin; the aero lab page swaps its panel', async ({
   await page.goto('/lab/aero/');
   await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
   await page.locator('#rail .tile').nth(2).hover();
-  await expect(page.locator(panel)).toHaveText('Nuri');
+  await expect(page.locator(panel)).toHaveText('Car Driving Project');
 });
 
 test('phones show the trailer and its panel without the rail; arrows change project', async ({ page }) => {
@@ -174,9 +174,9 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(5).focus();
+  await page.locator('#rail .tile').nth(7).focus();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
-  const outline = await page.locator('#rail .tile').nth(5).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(7).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });
 

@@ -7,8 +7,8 @@ const all = await getProjects();
 const groups = ([
   ['games', 'Games'],
   ['reworks', 'Reworks of friends’ games'],
-  ['tools', 'Tools'],
   ['earlier', 'Jam games and earlier work'],
+  ['tools', 'Tools'],
 ] as const)
   .map(([id, title]) => ({ title, rows: all.filter((p) => p.data.work.section === id) }))
   .filter((g) => g.rows.length > 0);

@@ -23,20 +23,23 @@ facts:
 work:
   section: games
   role: Sole programmer, team of six
-  notable: 22 limbs on one controller, leg powers, aim assist, designer tools, 265 tests
+  notable: Data-driven combat, enemy AI, crash-safe saves, DualSense triggers, designer tools, 265 tests
 tech:
-  - '22 limbs run on one controller: attacks, charging and effects are data'
-  - 'Eleven leg powers: bounce off heads, glide, slide, dash, crash down'
-  - 'Movement rebuilt after Unity’s own controller kept shoving enemies around'
-  - 'Aim assist in four parts that never pulls the view up or down'
-  - 'Editor tool that rolls a wave 400 times before anyone plays it'
+  - 'One loop runs every enemy’s AI: 60 of them take 0.13 ms a frame'
+  - 'Enemies aim at where you will be, not where you are'
+  - '22 limbs and eight kinds of attack are data, played by one controller'
+  - 'Drawn arms freeze on a hit, then skip frames to catch up with the attack'
+  - 'Crash-safe saves: temp file, atomic swap, backup, Steam Cloud conflicts'
+  - 'DualSense triggers driven by raw controller reports, packed bit by bit'
 panelCode: |-
-  // Yaw only: walking up to an enemy below eye level
-  // would otherwise drag the view down.
-  Vector2 drift = new Vector2(
-      Mathf.DeltaAngle(before.x, now.x), 0f);
-  Vector2 follow = drift *
-      (tuning.trackingShare * strength * _targetFalloff);
+  // DualSense: ten zones along the pull,
+  // 3 bits of strength each.
+  for (int i = Mathf.Clamp(position, 0, 9);
+       i < 10; i++)
+  {
+      active |= (ushort)(1 << i);
+      forces |= (uint)value << (3 * i);
+  }
 ---
 import { Picture } from 'astro:assets';
 import fight from '../../assets/img/lim-fight.jpg';
@@ -122,6 +125,8 @@ Nothing crashed. But enemies attacked about two to three times too slowly, becau
 Aiming with a stick is hard, so the game helps in four small ways: it slows the camera near a target, follows a moving one, bends shots slightly and turns you toward an enemy as you swing. Each can be switched off, and the mouse never gets any of it.
 
 Following a target had a side effect I found while playing: walking up to a short enemy slowly dragged your view to the floor. Now it only turns you left and right, and only while you're already moving or looking.
+
+On a DualSense the triggers push back or buzz as you attack. Unity can't do that itself, so the game writes the controller's own report, byte by byte: ten zones along the pull, with three bits of strength for each.
 
 <Fragment slot="figure">
   <Code code={`// Yaw only: walking up to an enemy below eye level
