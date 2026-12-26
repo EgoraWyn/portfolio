@@ -39,8 +39,9 @@ panelCode: |-
       (tuning.trackingShare * strength * _targetFalloff);
 ---
 import { Picture } from 'astro:assets';
-import lim2 from '../../assets/img/lim2.jpg';
-import lim4 from '../../assets/img/lim4.jpg';
+import fight from '../../assets/img/lim-fight.jpg';
+import shop from '../../assets/img/lim-shop.jpg';
+import hitStill from '../../assets/img/lim-hitstop.jpg';
 import armsStill from '../../assets/img/lim-arms.jpg';
 import legsStill from '../../assets/img/lim-legs.jpg';
 import waves from '../../assets/img/lim-waves.png';
@@ -54,21 +55,21 @@ We're six people, and I'm the only programmer. A teammate's early enemy prototyp
 
 <Fragment slot="figure">
   <div class="grid2">
-    <Picture src={lim2} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Limbival combat from the demo" />
-    <Picture src={lim4} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The Limbival shop from the demo" />
+    <Picture src={fight} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="A mechanical arm and a snake arm punching into a crowd of skeletons" />
+    <Picture src={shop} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The shop stall with limbs on hooks and a card explaining the Crow Wing" />
   </div>
-  <figcaption>Combat and the shop, from the demo.</figcaption>
+  <figcaption>A crowded fight, and the shop between waves. From the December 2026 development version.</figcaption>
 </Fragment>
 </Section>
 
 <Section label="02 — Arms" title="22 limbs, one controller" id="limbs">
 A limb isn't a class. It's an ordered list of attacks stored as data, and one controller plays any of them. There are eight kinds of attack, from a punch to a grapple to a stream of poison. There are four ways to press the button: click, charge, hold, or charge and release a burst. Seven effects can fire on a hit, a kill or a miss.
 
-They combine freely, so a new limb is mostly new data and new drawings. The chainsaw and the frog's tongue run through the same code.
+They combine freely, so a new limb is mostly new data and new drawings. The chainsaw and the frog that spits acid run through the same code.
 
 <Fragment slot="figure">
   <Trailer name="limbival-arms" poster={armsStill} label="Chainsaw, frog, plant and bee arms attacking enemies" />
-  <figcaption>Chainsaw, frog, plant and bee stinger, one after another.</figcaption>
+  <figcaption>Chainsaw and frog, then bee stinger and plant. The plant isn't in the demo yet.</figcaption>
   <br />
   <Code code={`switch (slot.inputMode)
 {
@@ -96,19 +97,28 @@ Fast movement also exposed a bug I couldn't tune away: walking into an enemy pus
 
 <Fragment slot="figure">
   <Trailer name="limbival-legs" poster={legsStill} label="Three leg powers: a trail of fire, a crash landing and a glide" />
-  <figcaption>A trail of fire, a crash landing and a glide on crow wings.</figcaption>
+  <figcaption>A trail of fire, a crash landing and a glide. The fire dash isn't in the demo yet.</figcaption>
 </Fragment>
 </Section>
 
-<Section label="04 — Enemies" title="The trick that slowed every enemy down" id="perf">
+<Section label="04 — Feel" title="Making a punch land" id="feel">
+The arms are drawn by hand, frame by frame, and the enemies are 3D. To make one hit the other, the enemy freezes for a tenth to a fifth of a second depending on the damage, bends away from the point where it was hit and flashes, while the camera kicks. Bigger hits hold longer.
+
+<Fragment slot="figure">
+  <Trailer name="limbival-hitstop" poster={hitStill} label="A mechanical arm punching a golem, at normal speed and then slowed down" />
+  <figcaption>One punch at normal speed, then at a third of it.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="05 — Enemies" title="The trick that slowed every enemy down" id="perf">
 Late waves send 50 to 80 enemies. One central loop runs them all, so I tried letting each one think only on some frames.
 
-Nothing crashed. But enemies attacked about two to three times too slowly, because its timer only counted the frames it was awake for. Try it: raise the number of groups, watch the rings fill more slowly, then switch the fix on. In the end the game didn't need the trick, and it's switched off today. [The full story is here.](/notes/staggered-enemy-ai/)
+Nothing crashed. But enemies attacked about two to three times too slowly, because its timer only counted the frames it was awake for. Try it: raise the number of groups, watch the rings fill more slowly, then switch the fix on. Later I had it measured: with 60 enemies, all their thinking takes 0.13 milliseconds a frame, and the trick saves 0.08 of that. Nobody would ever see it, so it's switched off. [The full story is here.](/notes/staggered-enemy-ai/)
 </Section>
 
 <div class="wide-block"><StaggerSim /></div>
 
-<Section label="05 — Gamepad" title="Help that you don't notice" id="aim">
+<Section label="06 — Gamepad" title="Help that you don't notice" id="aim">
 Aiming with a stick is hard, so the game helps in four small ways: it slows the camera near a target, follows a moving one, bends shots slightly and turns you toward an enemy as you swing. Each can be switched off, and the mouse never gets any of it.
 
 Following a target had a side effect I found while playing: walking up to a short enemy slowly dragged your view to the floor. Now it only turns you left and right, and only while you're already moving or looking.
@@ -126,7 +136,7 @@ turn += Vector2.ClampMagnitude(
 </Fragment>
 </Section>
 
-<Section label="06 — Tools" title="Tools for the rest of the team" id="csv">
+<Section label="07 — Tools" title="Tools for the rest of the team" id="csv">
 Our designer balances the game and our audio designer places every sound, without waiting for me. These are the windows they work in. Items live in spreadsheets, and the editor checks those for mistakes too.
 </Section>
 
@@ -145,6 +155,6 @@ Our designer balances the game and our audio designer places every sound, withou
   </figure>
 </div>
 
-<Section label="07 — Process" title="Working with AI" id="ai">
+<Section label="08 — Process" title="Working with AI" id="ai">
 AI coding agents (Claude Code, Codex) wrote much of the code. I describe the behaviour first, review what comes back and play it. 265 automated tests run inside the real game, and all of them passed in the last full run. They still don't replace playing: the shoving enemies and the sinking camera were both things you only notice by playing.
 </Section>

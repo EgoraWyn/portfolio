@@ -39,7 +39,9 @@ Each enemy now advances its timers by the real time since its own last tick (`Co
 
 ## Where it stands now
 
-The interval is switched off in the current game, so every enemy thinks on every frame again. The code still supports it, and the timers are now safe if we need it. I also never measured how much time it saved, which is the step I’d do first next time.
+The interval is switched off in the current game, so every enemy thinks on every frame again. The code still supports it, and the timers are now safe if we need it.
+
+It was only measured afterwards, in December 2026, in the Unity Editor on an RTX 3060 laptop. With 60 enemies alive, their thinking took 0.13 ms per frame. With updates spread out it took 0.05 ms. A whole frame took 11 to 12 ms either way, so the optimisation solved a problem the game didn’t have. Next time I’ll measure first.
 
 </Prose>
 
