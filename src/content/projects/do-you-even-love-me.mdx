@@ -6,7 +6,7 @@ color: '#9c3d78'
 dark: '#6e2954'
 img: ../../assets/img/tile-love.jpg
 wide: ../../assets/img/kiss.jpg
-wideAlt: Two low-poly characters in a purple lobby, one wearing a traffic cone
+wideAlt: A character in a traffic cone hat diving off a platform towards another player
 pos: 50% 30%
 panel: shot
 tag: Jam game — browser multiplayer
@@ -14,8 +14,9 @@ link: { label: 'Play in the browser ↗', url: 'https://egora.itch.io/do-you-eve
 order: 9
 featured: true
 kicker: Browser multiplayer jam game
-summary: "A two-player 3D platformer for GMTK Game Jam 2026 (theme: countdown) that runs in the browser. Players join each other peer-to-peer with a room code, and there's no server of my own."
-bandMedia: image
+summary: "Two players race the clock to reach each other and kiss. A 3D platformer made in 46 hours for GMTK Game Jam 2026 (theme: countdown). It runs in the browser, and players connect directly to each other with a room code."
+bandMedia: video
+video: love-me
 facts:
   - { label: Role, value: 'Solo (code with Codex)' }
   - { label: Jam, value: 'GMTK Game Jam 2026' }
@@ -42,8 +43,24 @@ panelCode: |-
 ---
 import { Picture } from 'astro:assets';
 import play from '../../assets/img/kiss-play.jpg';
+import kiss from '../../assets/img/kiss-end.jpg';
+import lobby from '../../assets/img/kiss-lobby.jpg';
 
-<Section label="01 — Network" title="Multiplayer without a server" id="network">
+<Section label="01 — Game" title="Meet me in the middle" id="game">
+Each level starts with two players far apart and a clock running down. You run, slide, bounce and dive towards each other, and the level ends with a kiss the moment you touch. Miss, and you fall past each other.
+
+Players dress up in the lobby first. A traffic cone and a teapot both work as hats.
+
+<Fragment slot="figure">
+  <div class="grid2">
+    <Picture src={kiss} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The two characters kissing in mid-air at the end of a level" />
+    <Picture src={lobby} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Two players in the lobby, one with a teapot and one with a traffic cone as a hat" />
+  </div>
+  <figcaption>A happy ending, and the lobby.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Network" title="Multiplayer without a server" id="network">
 The game uses Godot's high-level multiplayer over a WebRTC peer. Signalling — how two browsers find each other — goes through public WebTorrent trackers via the Tube add-on, with STUN and TURN servers for players behind strict networks. The host shares a room code, and nothing runs on a server I pay for.
 
 The connection skeleton came from a Godot co-op tutorial. On top of it, Codex and I added the join, cancel and retry flow: a slow tracker gets a few attempts within a short window, and signal handlers are connected once and cleaned up, so a player can retry a failed join without restarting the game.
@@ -58,7 +75,7 @@ tube_client.peer_signaling_max_attempts = 3`} />
 </Fragment>
 </Section>
 
-<Section label="02 — Authority" title="Who owns what" id="authority">
+<Section label="03 — Authority" title="Who owns what" id="authority">
 Each player simulates their own character, and a `MultiplayerSynchronizer` replicates position, animation state, appearance and progress. The host runs the rest as a state machine — lobby, countdown, playing, success, failure — and owns the timer, the stars and the level changes. Clients can only ask; the host checks who is asking and in which phase.
 
 The web build is single-threaded, so it needs no special cross-origin headers on itch.io. Small browser fixes: Ctrl+W is blocked while the game has focus, Shift stands in for Ctrl, and Tab opens the menu because Esc releases the mouse.
@@ -75,11 +92,11 @@ func _request_return_to_lobby() -> void:
 </Fragment>
 </Section>
 
-<Section label="03 — Jam" title="Made in 46 hours" id="jam">
+<Section label="04 — Jam" title="Made in 46 hours" id="jam">
 I modelled and animated the characters in Blender, and the code was written with Codex. The character controller has coyote time, an air dive and slope sliding that keeps momentum. It also has five scripts that check the game flow, levels and character customisation without opening the game.
 
 <Fragment slot="figure">
-  <Picture src={play} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A player character beside an orange pillar on a grey grid level" />
-  <figcaption>A level from the browser build.</figcaption>
+  <Picture src={play} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A player sliding down a steep purple ramp towards a jump pad" />
+  <figcaption>Sliding towards a jump pad with eight seconds left.</figcaption>
 </Fragment>
 </Section>
