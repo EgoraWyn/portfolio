@@ -29,7 +29,7 @@ tech:
   - 'AI for 60 enemies: 0.13 ms a frame'
   - 'Balance tool rolls a wave 400 times'
   - 'Steam leaderboards and cloud saves'
-  - '15 languages, tested automatically'
+  - '15 languages with Unity Localization'
   - 'Found why enemies attacked 2-3 times too slowly: timers missed skipped frames'
 panelCode: |-
   // Real time since its last tick,
@@ -158,7 +158,7 @@ Our designer balances the game and our audio designer places every sound, withou
 <Section label="08 — Steam" title="Steam and 15 languages" id="steam">
 Steam holds the leaderboards, the achievements and a copy of every save. If two computers have different saves, the newer one wins and the other is kept beside it, so nothing disappears silently. An update that changes the balance gets its own leaderboard, so its scores don't compete with older ones. An all-versions board keeps everybody.
 
-The text runs on Unity Localization in 15 languages. AI drafted 13 of them, and native speakers haven't checked those yet. Tests look for mistakes in the tables. One exists because "Fullscreen" and "Borderless" were swapped in every language.
+The text runs on Unity Localization in 15 languages, and numbers follow each language's own format. Tests catch what breaks easily: a missing line, a lost placeholder like the damage number in a description, or a letter the font can't draw. One exists because "Fullscreen" and "Borderless" were swapped in every language.
 </Section>
 
 <Section label="09 — Process" title="Working with AI" id="ai">
