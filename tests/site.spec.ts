@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/', '/projects/nuri/', '/projects/high-race/', '/projects/depotpipe/', '/projects/capsulekit/'];
+const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/', '/projects/nuri/', '/projects/high-race/', '/projects/mash-and-slash/', '/projects/pop-the-bubble/', '/projects/depotpipe/', '/projects/capsulekit/'];
 
 /** Collect console errors and uncaught exceptions for a page. */
 function trackErrors(page: Page) {
@@ -178,4 +178,12 @@ test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await expect(page.locator(panel)).toHaveText('DepotPipe');
   const outline = await page.locator('#rail .tile').nth(4).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
+});
+
+test('before/after slider moves with the keyboard', async ({ page }) => {
+  await page.goto('/projects/mash-and-slash/');
+  const cmp = page.locator('.cmp');
+  await cmp.locator('input').focus();
+  await page.keyboard.press('End');
+  expect(await cmp.evaluate((el) => el.style.getPropertyValue('--x'))).toBe('100%');
 });

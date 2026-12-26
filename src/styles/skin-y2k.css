@@ -167,3 +167,5 @@
 .cmp-l.r{left:auto;right:10px}
 .cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
 .cmp:focus-within{outline:2px solid #ff9a2a;outline-offset:3px}
+.cmp-wide{max-width:1180px;margin:48px auto 0}
+.cmp-wide figcaption{margin-top:10px;font-size:14px;color:var(--mute)}

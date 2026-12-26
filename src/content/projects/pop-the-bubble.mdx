@@ -1,0 +1,109 @@
+---
+title: Pop the Bubble!
+sub: Rework · enemy squad AI
+role: Co-developer, then rework
+color: '#2f7fa8'
+dark: '#1d5470'
+img: ../../assets/img/tile-bubble.jpg
+wide: ../../assets/img/bubble.jpg
+wideAlt: A moustached bubble surrounded by armed enemies in an office
+panel: shot
+tag: Rework — top-down action
+link: { label: 'Before and after', url: '/projects/pop-the-bubble/#before' }
+order: 8
+featured: false
+kicker: Rework of a friend's game
+summary: Emokar57's top-down action game about a bubble avenging his wife with whatever is lying around. I refactored its code in 2025, then in 2026 reworked the AI, combat feel, graphics and UI, keeping the original art and levels.
+bandMedia: video
+video: pop-the-bubble
+facts:
+  - { label: Role, value: 'Code refactor in 2025, full rework in 2026' }
+  - { label: 'Original game', value: 'Emokar57 ↗', href: 'https://github.com/Emokar57' }
+  - { label: Stack, value: 'Unity 6 · C# · URP 2D · UI Toolkit' }
+  - { label: Dates, value: 'Nov 2025, Dec 2026' }
+work:
+  section: reworks
+  role: Co-developer, then rework
+  notable: Squads that surround you and leave a gap, 268 automated tests
+tech:
+  - 'A squad shares positions, attack turns and weapon reservations'
+  - 'Enemies surround the player but always leave one gap to escape through'
+  - 'Routes cost more where teammates already are, so groups split up'
+  - 'An overlay shows why each enemy does what it does'
+  - '268 automated tests, up from none'
+panelCode: |-
+  if (playerHarmless || now < restUntil) return false;
+  if (since < 0f) since = now;
+  if (now - since < Limit) return true;
+  since = -1f;
+  restUntil = now + Rest;
+  return false;
+---
+import { Picture } from 'astro:assets';
+import before from '../../assets/img/bubble-before.jpg';
+import after from '../../assets/img/bubble-after.jpg';
+import ai from '../../assets/img/bubble-ai.jpg';
+import extra from '../../assets/img/bubble-result.jpg';
+
+<figure class="cmp-wide">
+  <Compare before={before} after={after} beforeAlt="The original: pale see-through bubbles with bats on a pale floor" afterAlt="The rework: coloured, outlined bubbles with shadows in the same room" />
+  <figcaption>Drag to compare: the same room in the original and in the rework. The moments differ, so it shows the look, not how many enemies attack.</figcaption>
+</figure>
+
+<Section label="01 — Before" title="What was there, and what changed" id="before">
+Emokar57 started the game and made most of its content: the movement, weapons, throwing, levels, comic and menus. I joined in November 2025 to refactor the code. The enemy script was one file of 1,495 lines, and I split it into states and separate parts for sight, hearing, movement and weapons.
+
+In December 2026 I came back to rework the whole game. The drawn art and the levels stayed. The enemies, the feel of a hit, the lighting and the interface are new.
+
+<Fragment slot="figure">
+  <Picture src={extra} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A result card with a grade after clearing a level" />
+  <figcaption>The result screen after a level.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Squads" title="Enemies that work together" id="ai">
+Before, each enemy decided alone. Coordinated enemies existed only in a test room. Now every level uses the same system: an enemy looks and listens, picks one of ten intents by priority, then moves. A squad on top hands out places around you, turns to attack and weapons on the floor, so two enemies never run for the same bat.
+
+They try to surround you, but the ring always leaves one gap you can see and run through. Paths get more expensive where teammates already walk. In five test runs with that switched on, groups split left and right. With it off, everyone went left every time.
+
+<Fragment slot="figure">
+  <Picture src={ai} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="Lines and labels over a fight, showing each enemy's place and reason" />
+  <figcaption>The AI view: each enemy's place in the squad and its reason.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Bug" title="264 passing tests, stupid enemies" id="story">
+The first version of the rework passed all 264 of its tests. Then I played it, and armed enemies walked into a corner and stared at me.
+
+Every rule was right on its own. "Fall back after losing two friends" could last ten seconds, and nothing asked whether the player was even dangerous. Now a passive order lasts 2.5 seconds at most, a harmless player cancels it, and an enemy with its back to a wall fights.
+
+In one short run of level 3, enemies went from 9.4 seconds of retreating and 1 strike to none and 9 strikes.
+
+<Fragment slot="figure">
+  <Code code={`public bool Obeys(SquadTactic tactic, bool playerVisible,
+                  bool playerHarmless, float now)
+{
+    // Waiting for a player nobody sees is what hold is for.
+    bool passive = tactic == SquadTactic.FallBack
+        || (tactic == SquadTactic.Hold && playerVisible);
+    if (!passive) { since = -1f; return true; }
+    if (playerHarmless || now < restUntil) return false;
+    if (since < 0f) since = now;
+    if (now - since < Limit) return true;
+    since = -1f;
+    restUntil = now + Rest;
+    return false;
+}`} />
+  <figcaption>Patience.cs: how long a squad may be passive.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="04 — LLM" title="A seat for a language model" id="llm">
+The squad's orders can also come from a language model. It may pick one of six orders, and code still does all the moving, aiming and attacking. The game never waits for it: the normal rules stay in charge until a valid answer arrives, and late or illegal answers are thrown away.
+
+This part is tested with a stand-in that returns prepared answers. I haven't connected a real model here yet. The game where I did is [Nuri](/projects/nuri/).
+</Section>
+
+<Section label="05 — Process" title="Working with AI" id="process">
+AI coding agents wrote the 2026 rework under my direction. I decided what to keep, what had to change and when it was good enough, and I found the corner problem by playing.
+</Section>

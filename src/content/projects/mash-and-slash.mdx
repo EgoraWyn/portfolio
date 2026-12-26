@@ -1,0 +1,104 @@
+---
+title: Mash & Slash
+sub: Rework · dungeon and potato shop
+role: Rework
+color: '#a8562a'
+dark: '#6f3718'
+img: ../../assets/img/tile-mash.jpg
+wide: ../../assets/img/mash.jpg
+wideAlt: A cook fighting living potatoes and pickles in a torch-lit dungeon
+panel: shot
+tag: Rework — dungeon crawler and shop
+link: { label: 'Before and after', url: '/projects/mash-and-slash/#before' }
+order: 7
+featured: false
+kicker: Rework of friends' game
+summary: Read the day's orders, fight living food for the ingredients, then stuff and sell the potatoes. Kyehor1990 and Emokar57 made the original in 2025. I reworked it from the ground up in December 2026 and kept their characters.
+bandMedia: video
+video: mash-and-slash
+facts:
+  - { label: Role, value: 'Rework: direction and play-testing' }
+  - { label: 'Original game', value: 'Kyehor1990 and Emokar57' }
+  - { label: Stack, value: 'Unity 6 · C# · URP 2D · UI Toolkit' }
+  - { label: Dates, value: 'Original Mar – Jun 2025, rework Dec 2026' }
+work:
+  section: reworks
+  role: Rework
+  notable: One behaviour tree per enemy, a live view of its thinking, 522 automated tests
+tech:
+  - 'One behaviour tree per food: potatoes drive you, pickles cut you off'
+  - 'A live view ticks and crosses each question an enemy asks itself'
+  - 'Every attack gives at least 0.3 seconds of warning'
+  - 'A bot plays a whole week in about 20 seconds to test balance'
+  - '522 automated tests, up from none'
+panelCode: |-
+  Status status = Children[0].Tick(me, path);
+  if (status == Status.Failure) return status;
+  // A pause of half a second starts the clock again.
+  if (me.Now - last > 0.5f) since = me.Now;
+  last = me.Now;
+  if (me.Now - since < limit) return status;
+  restUntil = me.Now + rest;
+  return Status.Failure;
+---
+import { Picture } from 'astro:assets';
+import before from '../../assets/img/mash-before.jpg';
+import after from '../../assets/img/mash-after.jpg';
+import ai from '../../assets/img/mash-ai.jpg';
+import extra from '../../assets/img/mash-shop.jpg';
+
+<figure class="cmp-wide">
+  <Compare before={before} after={after} beforeAlt="The original: a cook, potatoes and plates of kısır in a flat brown room" afterAlt="The rework: the same room with stone floors, torchlight and a red warning where a potato is about to roll" />
+  <figcaption>Drag to compare: the same room in the original and in the rework, at the original's zoom.</figcaption>
+</figure>
+
+<Section label="01 — Before" title="Two halves that never met" id="before">
+The original already had the good idea: a dungeon that feeds a kumpir shop. But the halves didn't touch. Orders were made up when a customer walked in, after the dungeon was over, and the shop served them by itself: a day with no input at all took 17.9 seconds and still earned money.
+
+Now the orders hang on the board in the morning, the doors show which food waits behind them, and the bag is too small to bring everything. In the shop you fill each potato by hand while the customer's patience runs down.
+
+<Fragment slot="figure">
+  <Picture src={extra} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="The shop counter with a customer, a half-filled potato and trays of ingredients" />
+  <figcaption>The shop, where you now fill every potato yourself.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Enemies" title="Food with a plan" id="ai">
+Every walking enemy used to head for the same point: you. Now each food has its own behaviour tree. Potatoes push you from the far side, pickles cut off your way out, sausages wander until they slam, and kısır throws from a distance. How each food should behave was a teammate's idea.
+
+The same shared squad system runs in [Pop the Bubble!](/projects/pop-the-bubble/): enemies share a ring around you and take turns to attack. Pressing a key opens the enemy's recipe card, a live drawing of its tree with a tick or a cross beside every question.
+
+<Fragment slot="figure">
+  <Picture src={ai} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="The AI test room, with an enemy's recipe card open beside a fight" />
+  <figcaption>The game's AI view: what this enemy asked itself, and what it chose.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Problem" title="Good AI that nobody could see" id="story">
+The enemies met every target in the test room, against a player who stood still. In the real game a bot that fights back cleared a room in under 6 seconds. In a whole week, three or more enemies faced it for only 13 seconds in total. The teamwork was there, but the fights were over before it showed.
+
+I roughly doubled enemy health and stopped an upgrade from stunning on every hit. Rooms then took about 10 seconds, and groups faced the player two to three times as long.
+
+<Fragment slot="figure">
+  <Code code={`if (me.Now < restUntil) return Status.Failure;
+Status status = Children[0].Tick(me, path);
+if (status == Status.Failure) return status;
+// A pause of half a second starts the clock again.
+if (me.Now - last > 0.5f) since = me.Now;
+last = me.Now;
+if (me.Now - since < limit) return status;
+restUntil = me.Now + rest;
+return Status.Failure;`} />
+  <figcaption>BehaviourTree.cs: a time limit any behaviour can be wrapped in, so no enemy retreats forever.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="04 — Balance" title="An upgrade that ended the game" id="economy">
+A simulation of 3,000 days per setting showed that one bag upgrade let you carry every order on 78% of days. That removed the main decision, which is what to leave behind, so the upgrade shrank from seven cells to four.
+
+Then I played it and found another gap: I never turned a customer away. I served half-filled potatoes for part of the money instead. The simulation had only tested the choices I expected.
+</Section>
+
+<Section label="05 — Process" title="Working with AI" id="process">
+AI coding agents wrote the rework in one long evening. I approved the plan, played each version and sent it back: the first one still looked like the old game, enemies talked too much, and the thinking view looked copied from my other project.
+</Section>
