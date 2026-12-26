@@ -41,6 +41,8 @@ panelCode: |-
 import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';
 import lim4 from '../../assets/img/lim4.jpg';
+import armsStill from '../../assets/img/lim-arms.jpg';
+import legsStill from '../../assets/img/lim-legs.jpg';
 import waves from '../../assets/img/lim-waves.png';
 import limbs from '../../assets/img/lim-limbs.png';
 import audio from '../../assets/img/lim-audio.png';
@@ -64,7 +66,10 @@ A limb isn't a class. It's an ordered list of attacks stored as data, and one co
 
 They combine freely, so a new limb is mostly new data and new drawings. The chainsaw and the frog's tongue run through the same code.
 
-{/*ARMS*/}<Fragment slot="figure">
+<Fragment slot="figure">
+  <Trailer name="limbival-arms" poster={armsStill} label="Chainsaw, frog, plant and bee arms attacking enemies" />
+  <figcaption>Chainsaw, frog, plant and bee stinger, one after another.</figcaption>
+  <br />
   <Code code={`switch (slot.inputMode)
 {
     case InputMode.Click:
@@ -83,12 +88,16 @@ They combine freely, so a new limb is mostly new data and new drawings. The chai
 </Section>
 
 <Section label="03 — Legs" title="Eleven ways to move" id="legs">
-Legs change how you move once you've mastered them. You can bounce off enemies' heads, glide, slide, dash, jump twice or crash down on a crowd. Some leave a trail of spikes, webs or poison behind.
+Legs change how you move once you've mastered them. You can bounce off enemies' heads, glide, slide, dash, jump twice or crash down on a crowd. Some leave a trail of spikes, webs or fire behind.
 
 A leg can break in the middle of its own power. So every power owns whatever it started, and cleans all of it up the moment the leg is gone.
 
 Fast movement also exposed a bug I couldn't tune away: walking into an enemy pushed it, and that one pushed the next. The cause was inside Unity's own character controller, which shoves other bodies no matter what a script says. I replaced it with the Kinematic Character Controller asset, whose collisions we control, and rebuilt the movement on top.
-{/*LEGS*/}
+
+<Fragment slot="figure">
+  <Trailer name="limbival-legs" poster={legsStill} label="Three leg powers: a trail of fire, a crash landing and a glide" />
+  <figcaption>A trail of fire, a crash landing and a glide on crow wings.</figcaption>
+</Fragment>
 </Section>
 
 <Section label="04 — Enemies" title="The trick that slowed every enemy down" id="perf">
