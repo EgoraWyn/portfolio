@@ -1,4 +1,6 @@
 ---
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import limbivalPoster from '../assets/img/lim1.jpg';
@@ -16,11 +18,16 @@ interface Props {
   scene?: boolean;
 }
 const { class: cls, label = 'Limbival gameplay trailer', name = 'limbival', poster = limbivalPoster, scene = false } = Astro.props;
+// Browsers keep /media files for a year, so the address changes whenever the file does.
+const src = (ext: string) => {
+  const file = `/media/${name}.${ext}`;
+  return `${file}?v=${createHash('sha256').update(readFileSync(`public${file}`)).digest('hex').slice(0, 8)}`;
+};
 const posterImg = await getImage({ src: poster, width: 1280, format: 'webp' });
 ---
 <video class={cls} muted loop playsinline preload="none" poster={posterImg.src} aria-label={label || undefined} data-play={scene ? 'scene' : 'inview'}>
-  <source src={`/media/${name}.webm`} type="video/webm" />
-  <source src={`/media/${name}.mp4`} type="video/mp4" />
+  <source src={src('webm')} type="video/webm" />
+  <source src={src('mp4')} type="video/mp4" />
 </video>
 
 <script>

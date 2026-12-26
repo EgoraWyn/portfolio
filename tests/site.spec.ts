@@ -196,3 +196,12 @@ test('Metro FPS stills change by themselves', async ({ page }) => {
   await expect(pics.nth(1)).toHaveClass(/\bon\b/, { timeout: 9000 });
   await expect(page.locator('.slides img.on')).toHaveCount(1);
 });
+
+test('every video address carries the version of its file', async ({ page }) => {
+  for (const url of ['/', '/projects/last-train/', '/projects/do-you-even-love-me/', '/projects/limbival/']) {
+    await page.goto(url);
+    const srcs = await page.locator('video source').evaluateAll((els) => els.map((el) => el.getAttribute('src')!));
+    expect(srcs.length).toBeGreaterThan(0);
+    for (const src of srcs) expect(src).toMatch(/^\/media\/[a-z-]+\.(webm|mp4)\?v=[0-9a-f]{8}$/);
+  }
+});

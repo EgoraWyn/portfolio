@@ -2,7 +2,8 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Trailer files. Not fingerprinted: give a replacement file a new name.
+# Videos. Trailer.astro adds ?v=<hash of the file>, so a replaced file is fetched again.
+# Files linked by hand have no hash: give a replacement a new name.
 /media/*
   Cache-Control: public, max-age=31536000
 
