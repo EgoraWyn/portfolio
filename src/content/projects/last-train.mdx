@@ -20,7 +20,7 @@ video: last-train
 facts:
   - { label: Role, value: Developer }
   - { label: Team, value: 'Four — two artists, a designer, me' }
-  - { label: Dates, value: 'Oct 2024 – Jan 2025' }
+  - { label: Dates, value: 'Oct 2024 – Jan 2025, polished Dec 2026' }
   - { label: Platform, value: Windows }
   - { label: Stack, value: 'Unity 2022 · C# · DOTween' }
   - { label: Play, value: 'itch.io ↗', href: 'https://egora.itch.io/lasttrain' }
@@ -54,14 +54,16 @@ The train moves on its own. You buy wagons from the market — collectors for wo
 
 We were four: Incuboo and kothe24 drew it, Mehmet Ali Atik designed it, and I programmed it.
 
+In December 2026 I went back to it with AI agents and gave it a new interface, softer light and smoke. The pictures show that version.
+
 Every resource change goes through one manager. It adds only what fits in storage, and it raises an event once when the train goes over or back under capacity, which the train listens to for the slowdown.
 
 <Fragment slot="figure">
   <div class="grid2">
-    <Picture src={converter} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="A wood collector, a coal converter and a scrap collector coupled behind the locomotive" />
-    <Picture src={market} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The market's Resources tab with the coal converter, scrap collector and wood collector" />
+    <Picture src={converter} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="A scrap collector, a coal converter and a wood collector on the train, with the worker panel open" />
+    <Picture src={market} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="The market with cards for the coal converter, scrap collector and wood collector" />
   </div>
-  <figcaption>Collectors and a converter on the train; the market where you buy them. The HUD tracks wood, scrap, coal, speed, population and weight.</figcaption>
+  <figcaption>Assigning workers to a wagon, and the market where you build them.</figcaption>
 </Fragment>
 </Section>
 
