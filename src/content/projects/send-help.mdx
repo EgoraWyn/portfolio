@@ -51,7 +51,7 @@ The camera never touches physics. Each frame, every item's screen rectangle — 
 </Section>
 
 <Section label="02 — Touch" title="Moving a mouse-driven game to touch" id="touch">
-The touch version is the Android download on itch.io. The jam build was all mouse: the viewfinder followed the cursor, left click took a photo and holding right click zoomed. A finger can't hover or right-click, and it covers whatever it points at.
+The jam build was all mouse: the viewfinder followed the cursor, left click took a photo and holding right click zoomed. A finger can't hover or right-click, and it covers whatever it points at.
 
 - **One input layer.** A single `GameInput` class now gives every other script an aim position and shoot and zoom presses, from the mouse on desktop or touch on phones. An editor toggle simulates the touch controls without a device.
 - **Aiming.** By default you drag anywhere and the frame moves like a trackpad cursor, staying put when you lift your finger. The other mode puts the frame under your finger, shifted up so you can see it. Players pick one on first launch.

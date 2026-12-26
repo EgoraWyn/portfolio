@@ -8,7 +8,7 @@ const groups = ([
   ['games', 'Games'],
   ['reworks', 'Reworks of friends’ games'],
   ['tools', 'Tools'],
-  ['earlier', 'Jam and first-year games'],
+  ['earlier', 'Jam games and earlier work'],
 ] as const)
   .map(([id, title]) => ({ title, rows: all.filter((p) => p.data.work.section === id) }))
   .filter((g) => g.rows.length > 0);

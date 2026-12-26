@@ -73,7 +73,7 @@ The first version could stop noticing changes, without any message. In July the 
 
 - **It read a setting in the wrong place.** File events arrive on a background thread, where Unity's settings can't be read. That threw an error, and the error ended the watcher for the rest of the session. Now the settings are copied beforehand, and nothing can escape from that code.
 - **It forgot everything on each reload.** A tool that triggers code reloads is itself reloaded. Files saved during a compile fell into that gap. It now writes down the last change it saw before the reload and checks once afterwards.
-- **Linux dropped events.** Switching a Git branch changes hundreds of files at once and overflowed the default buffer. The buffer is now eight times larger.
+- **Linux dropped events.** Switching a Git branch can change hundreds of files at once, which can overflow the default buffer. The buffer is now eight times larger.
 
 <Fragment slot="figure">
   <Code code={`private static void OnBeforeAssemblyReload()
@@ -94,9 +94,9 @@ On Linux that backup check is on from the start. It looks once a second, not on 
 </Section>
 
 <Section label="04 — Use" title="Using it" id="use">
-Add the Git URL from the [repository](https://github.com/EgoraWyn/unity-auto-reload) in Unity's Package Manager. The settings are under Tools, and there's a preset for working with CSV files. It's switched on by default on Linux and off on other systems.
+Add the Git URL from the [repository](https://github.com/EgoraWyn/unity-auto-reload) in Unity's Package Manager. The settings are under Tools. It watches scripts by default, and there's a preset for spreadsheets. It's switched on by default on Linux and off on other systems.
 </Section>
 
 <Section label="05 — Process" title="Working with AI" id="ai">
-AI wrote most of the code. I ran into the problem in my own work, decided how the tool should behave and use it on my projects.
+AI coding agents wrote most of the code. I ran into the problem in my own work, chose how the tool should behave and tested it on my own projects.
 </Section>

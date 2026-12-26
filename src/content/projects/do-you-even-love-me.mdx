@@ -46,7 +46,7 @@ import play from '../../assets/img/kiss-play.jpg';
 <Section label="01 — Network" title="Multiplayer without a server" id="network">
 The game uses Godot's high-level multiplayer over a WebRTC peer. Signalling — how two browsers find each other — goes through public WebTorrent trackers via the Tube add-on, with STUN and TURN servers for players behind strict networks. The host shares a room code, and nothing runs on a server I pay for.
 
-The connection skeleton came from a Godot co-op tutorial. On top of it I wrote the join, cancel and retry flow: a slow tracker gets a few attempts within a short window, and signal handlers are connected once and cleaned up, so a player can retry a failed join without restarting the game.
+The connection skeleton came from a Godot co-op tutorial. On top of it, Codex and I added the join, cancel and retry flow: a slow tracker gets a few attempts within a short window, and signal handlers are connected once and cleaned up, so a player can retry a failed join without restarting the game.
 
 <Fragment slot="figure">
   <Code code={`tube_client.context = TUBE_CONTEXT
@@ -76,7 +76,7 @@ func _request_return_to_lobby() -> void:
 </Section>
 
 <Section label="03 — Jam" title="Made in 46 hours" id="jam">
-I modelled and animated the characters in Blender, and the code was written with Codex. The character controller has coyote time, an air dive and slope sliding that keeps momentum. For a jam game it also has seven headless validation scripts for the game flow, levels and character customisation.
+I modelled and animated the characters in Blender, and the code was written with Codex. The character controller has coyote time, an air dive and slope sliding that keeps momentum. It also has five scripts that check the game flow, levels and character customisation without opening the game.
 
 <Fragment slot="figure">
   <Picture src={play} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="A player character beside an orange pillar on a grey grid level" />

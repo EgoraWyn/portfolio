@@ -48,7 +48,7 @@ import audio from '../../assets/img/lim-audio.png';
 <Section label="01 — Game" title="Your body is the weapon rack" id="game">
 Limbival is an arena roguelite. You swap your own arms and legs for stranger ones: a chainsaw, a frog head, a bee stinger, an elephant's leg. Every limb fights or moves in its own way, and between waves you spend tickets on new ones.
 
-We're six people, and I'm the only programmer. The 3D art is by kothe24. The free demo has 11 limbs, and the full game in development has 22.
+We're six people, and I'm the only programmer. A teammate's early enemy prototype from 2025 has since been replaced. The 3D art is by kothe24. The free demo has 11 limbs, and the full game in development has 22.
 
 <Fragment slot="figure">
   <div class="grid2">
@@ -87,14 +87,14 @@ Legs change how you move once you've mastered them. You can bounce off enemies' 
 
 A leg can break in the middle of its own power. So every power owns whatever it started, and cleans all of it up the moment the leg is gone.
 
-Fast movement also exposed a bug I couldn't tune away: walking into an enemy pushed it, and that one pushed the next. The cause was inside Unity's own character controller, which shoves other bodies no matter what a script says. I replaced it with one whose collisions we control, and rebuilt the movement on top.
+Fast movement also exposed a bug I couldn't tune away: walking into an enemy pushed it, and that one pushed the next. The cause was inside Unity's own character controller, which shoves other bodies no matter what a script says. I replaced it with the Kinematic Character Controller asset, whose collisions we control, and rebuilt the movement on top.
 {/*LEGS*/}
 </Section>
 
 <Section label="04 — Enemies" title="The trick that slowed every enemy down" id="perf">
 Late waves send 50 to 80 enemies. One central loop runs them all, so I tried letting each one think only on some frames.
 
-Nothing crashed. But every enemy attacked two to three times too slowly, because its timer only counted the frames it was awake for. Try it: raise the number of groups, watch the rings fill more slowly, then switch the fix on. In the end the game didn't need the trick, and it's switched off today. [The full story is here.](/notes/staggered-enemy-ai/)
+Nothing crashed. But enemies attacked about two to three times too slowly, because its timer only counted the frames it was awake for. Try it: raise the number of groups, watch the rings fill more slowly, then switch the fix on. In the end the game didn't need the trick, and it's switched off today. [The full story is here.](/notes/staggered-enemy-ai/)
 </Section>
 
 <div class="wide-block"><StaggerSim /></div>
