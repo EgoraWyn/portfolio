@@ -205,3 +205,16 @@ test('every video address carries the version of its file', async ({ page }) => 
     for (const src of srcs) expect(src).toMatch(/^\/media\/[a-z-]+\.(webm|mp4)\?v=[0-9a-f]{8}$/);
   }
 });
+
+test('tool pictures open on the page and close again', async ({ page }) => {
+  await page.goto('/projects/limbival/');
+  const box = page.locator('#zoom');
+  for (const close of [() => page.keyboard.press('Escape'), () => page.locator('.zoom-x').click(), () => box.locator('img').click()]) {
+    await page.locator('.toolshots a').first().click();
+    await expect(box).toBeVisible();
+    await expect(box.locator('img')).toHaveJSProperty('complete', true);
+    await close();
+    await expect(box).toBeHidden();
+    await expect(page).toHaveURL(/\/projects\/limbival\/$/);
+  }
+});

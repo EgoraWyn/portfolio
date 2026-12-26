@@ -4,6 +4,7 @@ import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Trailer from '../../components/Trailer.astro';
 import Slides from '../../components/Slides.astro';
+import Zoom from '../../components/Zoom.astro';
 import Code from '../../components/Code.astro';
 import { mdxComponents } from '../../components/mdx';
 import { getProjects, nextProject, type Project } from '../../lib/content';
@@ -53,6 +54,8 @@ const facts = d.facts.filter((f) => !f.todo || import.meta.env.DEV);
   <div class="secs" style={`--c:${d.color}`}>
     <Content components={mdxComponents} />
   </div>
+
+  {project.body?.includes('data-zoom') && <Zoom />}
 
   {next ? (
     <a class="nextp" href={`/projects/${next.id}/`}><span class="mono">Next project</span><b>{next.data.title} →</b></a>

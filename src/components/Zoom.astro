@@ -1,0 +1,36 @@
+---
+/** Opens picture links (<a data-zoom href="...">) large on top of the page instead of leaving it.
+ *  Closes with the X, Esc or a click anywhere. Without JavaScript the link still opens the picture. */
+---
+<dialog class="zoom" id="zoom" aria-label="Enlarged picture">
+  <button type="button" class="zoom-x" aria-label="Close picture">✕</button>
+  <img alt="" />
+</dialog>
+
+<script>
+  const box = document.getElementById('zoom') as HTMLDialogElement | null;
+  if (box) {
+    const img = box.querySelector('img')!;
+    document.querySelectorAll<HTMLAnchorElement>('a[data-zoom]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        // Ctrl, Shift or middle click still opens a new tab.
+        if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+        e.preventDefault();
+        img.src = a.href;
+        img.alt = a.querySelector('img')?.alt ?? '';
+        box.showModal();
+      }),
+    );
+    box.addEventListener('click', () => box.close());
+    box.addEventListener('close', () => img.removeAttribute('src'));
+  }
+</script>
+
+<style>
+  .zoom{border:0;padding:0;background:none;max-width:none;max-height:none;width:100vw;height:100dvh;overflow:hidden;cursor:zoom-out}
+  .zoom[open]{display:grid;place-items:center}
+  .zoom::backdrop{background:rgba(8,9,12,.9)}
+  .zoom img{max-width:94vw;max-height:88dvh;width:auto;height:auto;border:1px solid #000;border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+  .zoom-x{position:fixed;top:14px;right:18px;width:44px;height:44px;font-size:20px;color:#fff;background:#2b2f38;border:1px solid #000;border-radius:4px;cursor:pointer}
+  .zoom-x:focus-visible{outline:2px solid #ff9a2a;outline-offset:2px}
+</style>

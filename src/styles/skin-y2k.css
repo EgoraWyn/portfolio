@@ -171,9 +171,9 @@
 .cmp-wide figcaption{margin-top:10px;font-size:14px;color:var(--mute)}
 /* full-width blocks between project sections */
 .wide-block .sim{margin:0 0 48px}
-.toolshots{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 56px}
-.toolshots figure:first-child{grid-column:1 / -1}
-.toolshots img{display:block;width:100%;height:auto;border:1px solid #000;border-radius:4px}
+.toolshots{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:0 0 56px}
+.toolshots a{display:block;cursor:zoom-in}
+.toolshots img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:0 0;border:1px solid #000;border-radius:4px}
 .toolshots figcaption{margin-top:10px;max-width:760px;font-size:15px;line-height:1.55;color:var(--soft)}
 .toolshots b{color:var(--ink)}
 @media (max-width:900px){.toolshots{grid-template-columns:1fr}}
