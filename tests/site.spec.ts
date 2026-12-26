@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/', '/projects/nuri/', '/projects/depotpipe/', '/projects/capsulekit/'];
+const ROUTES = ['/', '/work/', '/notes/', '/notes/staggered-enemy-ai/', '/about/', '/projects/limbival/', '/projects/unity-auto-reload/', '/projects/send-help/', '/projects/last-train/', '/projects/car-driving/', '/projects/do-you-even-love-me/', '/projects/nuri/', '/projects/high-race/', '/projects/depotpipe/', '/projects/capsulekit/'];
 
 /** Collect console errors and uncaught exceptions for a page. */
 function trackErrors(page: Page) {
@@ -16,7 +16,7 @@ test('landing renders the name, pitch, tiles and the first project', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Egora');
   await expect(page.locator('.who')).toContainText('spring 2027 internship');
-  await expect(page.locator('#rail .tile')).toHaveCount(9);
+  await expect(page.locator('#rail .tile')).toHaveCount(10);
   await expect(page.locator(panel)).toHaveText('Limbival');
   await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('Strategy pattern');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
@@ -35,7 +35,7 @@ test('hovering another tile swaps the viewer and the project panel', async ({ pa
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   const before = await page.locator('#y2').evaluate((el) => getComputedStyle(el).getPropertyValue('--pc'));
-  await page.locator('#rail .tile').nth(3).hover();
+  await page.locator('#rail .tile').nth(4).hover();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
   await expect(page.locator('.intro .pinfo:visible a.btn').nth(1)).toHaveAttribute('href', 'https://github.com/EgoraWyn/depotpipe');
   await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/depotpipe/');
@@ -48,7 +48,7 @@ test('arrows beside the media and the keyboard step through projects', async ({ 
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   await page.locator('#field .fnext').click();
-  await expect(page.locator(panel)).toHaveText('Nuri');
+  await expect(page.locator(panel)).toHaveText('High Race');
   await expect(page.locator('#rail .tile').nth(1)).toHaveClass(/\bon\b/);
   await page.locator('#field .fprev').click();
   await page.locator('#field .fprev').click();
@@ -64,7 +64,7 @@ test('inner pages use the Y2K skin; the aero lab page swaps its panel', async ({
   await page.goto('/lab/aero/');
   await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
   await page.locator('#rail .tile').nth(2).hover();
-  await expect(page.locator(panel)).toHaveText('Car Driving Project');
+  await expect(page.locator(panel)).toHaveText('Nuri');
 });
 
 test('phones show the trailer and its panel without the rail; arrows change project', async ({ page }) => {
@@ -73,7 +73,7 @@ test('phones show the trailer and its panel without the rail; arrows change proj
   await expect(page.locator('#rail')).toBeHidden();
   await expect(page.locator(panel)).toHaveText('Limbival');
   await page.locator('#field .fnext').click();
-  await expect(page.locator(panel)).toHaveText('Nuri');
+  await expect(page.locator(panel)).toHaveText('High Race');
 });
 
 test('every internal link on every page returns 200', async ({ page, request, baseURL }) => {
@@ -174,8 +174,8 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(3).focus();
+  await page.locator('#rail .tile').nth(4).focus();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
-  const outline = await page.locator('#rail .tile').nth(3).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(4).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });
