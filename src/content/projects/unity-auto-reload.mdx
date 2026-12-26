@@ -1,78 +1,98 @@
 ---
 title: Unity Auto Reload
-sub: Open-source tool
+sub: Open-source Unity tool
 role: Author
 color: '#2c3e8f'
 dark: '#1d2a66'
 img: ../../assets/img/tile-reload.jpg
 panel: code
 code: |-
-  if (GUILayout.Button("Refresh Now"))
+  // Reads only the cached snapshot: this runs on
+  // the watcher's background thread too, where
+  // touching EditorPrefs throws and kills event
+  // dispatch for the rest of the session.
+  if (_watchedScope == (int)RefreshScope.AllAssets)
   {
-      AssetDatabase.Refresh(
-          UnityAutoReload.ForceUpdate
-              ? ImportAssetOptions.ForceUpdate
-              : ImportAssetOptions.Default);
-      UnityAutoReload.ResetMonitoring();
+      return true;
   }
 bandCode: |-
   UnityAutoReload.cs
 
-  if (GUILayout.Button("Refresh Now"))
+  // Reads only the cached snapshot: this runs on the
+  // watcher's background thread too, where touching
+  // EditorPrefs throws and kills event dispatch for
+  // the rest of the session.
+  if (_watchedScope == (int)RefreshScope.AllAssets)
   {
-      AssetDatabase.Refresh(UnityAutoReload.ForceUpdate
-          ? ImportAssetOptions.ForceUpdate
-          : ImportAssetOptions.Default);
-      UnityAutoReload.ResetMonitoring();
+      return true;
   }
 tag: Tool — Unity Editor package
 link: { label: 'Source on GitHub ↗', url: 'https://github.com/EgoraWyn/unity-auto-reload' }
 order: 12
 featured: true
 kicker: Unity Editor package
-summary: On Linux, Unity kept missing changes I made to scripts and CSV files outside the editor. I wrote an open-source package that watches the project’s Assets folder and refreshes Unity when files change.
+summary: On Linux, Unity often doesn't notice when you save a script or a spreadsheet in another program. This package notices for it, so your change is in the editor a moment after you save.
 bandMedia: code
 facts:
   - { label: Role, value: Author }
   - { label: Stack, value: 'C# · Unity Editor API' }
+  - { label: Dates, value: 'May – Jul 2026' }
+  - { label: Tested, value: 'Unity 6.3 on Arch-based Linux' }
+  - { label: Licence, value: 'MIT' }
   - { label: Source, value: 'GitHub ↗', href: 'https://github.com/EgoraWyn/unity-auto-reload' }
 work:
   section: tools
   role: Author, open source
-  notable: Refreshes Unity when files change outside the editor
-  thumbCode: |-
-    if (GUILayout.Button(
-      "Refresh Now"))
-    {
-     AssetDatabase.Refresh(
+  notable: Notices saved files Unity misses on Linux, recovers when its own watcher dies
 tech:
-  - 'Watches the Assets folder for changes made outside Unity'
-  - 'Refreshes the editor when files change'
-  - 'Open source on GitHub'
+  - 'Watches the project for files saved in other programs'
+  - 'Checks file times as a backup, because Linux can drop events'
+  - 'Remembers what it has seen when Unity reloads its code'
+  - 'Restarts a dead watcher, and falls back if that keeps failing'
+  - 'Scripts only, everything, or just the file types you choose'
 ---
 
-<Section label="01 — Mechanism" title="How it works" id="how">
-The package listens for changes under `Assets`. If the operating system misses an event, an optional polling mode checks for changes at intervals. Users can limit the scope to scripts or to selected extensions such as `.csv`.
+<Section label="01 — Why" title="Save, and nothing happens" id="how">
+I work on Linux and write code outside Unity. With Unity 6.3, scripts and CSV files I saved there often didn't show up until I refreshed by hand. That gets old quickly when a game reads its items from a spreadsheet.
+
+The package watches the project's files and tells Unity to refresh. It waits a moment after the last change first, so saving ten files causes one refresh.
 
 <Fragment slot="figure">
   <Flow steps={[
-    '1 · File saved outside Unity',
-    '2 · Watcher sees change under Assets/',
-    '3 · AssetDatabase.Refresh()',
-    '4 · Scripts recompile, domain reloads',
-    '5 · Monitoring resumes with its record intact',
+    '1 · File saved in another program',
+    '2 · The watcher sees it, or the backup check does',
+    '3 · A short wait for more changes',
+    '4 · Unity refreshes and reloads its code',
+    '5 · The tool compares notes and catches what it missed',
   ]} />
 </Fragment>
 </Section>
 
-<Section label="02 — Bug" title="The refresh that erased itself" id="story">
-A tool that triggers script recompiles is itself a script. When a refresh recompiled code, Unity reloaded the editor domain — and that could interrupt the code that records which edits had already been seen. The watcher would come back without its record and treat old changes as new.
+<Section label="02 — Bug" title="A watcher that died without a word" id="story">
+The first version could stop noticing changes, without any message. In July the package got fixes for three separate reasons:
 
-<Fragment slot="figure"><Todo as="box">[How you detected it, what state now survives the reload and where it lives, commit link]</Todo></Fragment>
+- **It read a setting in the wrong place.** File events arrive on a background thread, where Unity's settings can't be read. That threw an error, and the error ended the watcher for the rest of the session. Now the settings are copied beforehand, and nothing can escape from that code.
+- **It forgot everything on each reload.** A tool that triggers code reloads is itself reloaded. Files saved during a compile fell into that gap. It now writes down the last change it saw before the reload and checks once afterwards.
+- **Linux dropped events.** Switching a Git branch changes hundreds of files at once and overflowed the default buffer. The buffer is now eight times larger.
+
+<Fragment slot="figure">
+  <Code code={`private static void OnBeforeAssemblyReload()
+{
+    SessionState.SetString(
+        LastTimestampSessionKey,
+        _lastKnownTimestamp.ToString());
+    DisposeFileWatcher();
+}`} />
+  <figcaption>Carrying the last known change across a reload.</figcaption>
+</Fragment>
 </Section>
 
-<Section label="03 — Use" title="Using it" id="use">
-Install from the Git URL in the [repository](https://github.com/EgoraWyn/unity-auto-reload), then use the window to toggle polling, force-update imports or refresh manually.
+<Section label="03 — Backup" title="Assuming it will fail again" id="fallback">
+If the watcher still dies, the tool rebuilds it up to three times and then switches to checking file times instead. It says so once in the console and names the Linux setting that usually causes it.
 
-<Fragment slot="figure"><Todo as="box">[Screenshot of the editor window]</Todo></Fragment>
+On Linux that backup check is on from the start. It looks once a second, not on every frame.
+</Section>
+
+<Section label="04 — Use" title="Using it" id="use">
+Add the Git URL from the [repository](https://github.com/EgoraWyn/unity-auto-reload) in Unity's Package Manager. The settings are under Tools, and there's a preset for working with CSV files. It's switched on by default on Linux and off on other systems.
 </Section>
