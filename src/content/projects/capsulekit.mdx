@@ -6,20 +6,22 @@ color: '#8a7a1f'
 dark: '#5c5114'
 img: ../../assets/img/tile-capsulekit.jpg
 wide: ../../assets/img/capsulekit.jpg
-wideAlt: Limbival's background, character and logo on the left, and the nine Steam images made from them on the right
+wideAlt: Limbival's four layers on the left, and the nine Steam images made from them on the right
 panel: shot
 tag: Tool — in your browser
 link: { label: 'Open CapsuleKit ↗', url: 'https://capsulekit.egoradev.com' }
 order: 12
 featured: true
 kicker: Free web tool
-summary: Steam asks for your game's art in nine different shapes. Drop in the artwork and the title, and CapsuleKit makes all nine, then shows them on Steam pages beside real games. Your art never leaves the browser.
-bandMedia: image
+summary: Steam asks for your game's art in nine different shapes. Drop in the artwork and the title, or every layer, and CapsuleKit makes all nine, then shows them on Steam pages beside real games. Your art never leaves the browser.
+bandMedia: video
+video: capsulekit
 facts:
   - { label: Role, value: Author }
   - { label: Stack, value: 'React · TypeScript · Cloudflare Workers' }
   - { label: Status, value: 'Live since December 2026' }
   - { label: Try it, value: 'capsulekit.egoradev.com ↗', href: 'https://capsulekit.egoradev.com' }
+  - { label: Trailer, value: 'With sound, 1 minute ↗', href: '/media/capsulekit-trailer.mp4' }
 work:
   section: tools
   role: Author
@@ -27,6 +29,7 @@ work:
 tech:
   - 'Finds what matters in the artwork without a machine-learning model'
   - 'Tries title sizes and positions, and offers up to four layouts per image'
+  - 'Keeps layers from one drawing lined up in every image'
   - 'Leaves an image alone once you have changed it yourself'
   - 'Warns when a title is too small to read at the size players see'
   - 'Keeps showing older Steam data if Steam stops answering'
@@ -39,6 +42,8 @@ panelCode: |-
 ---
 import { Picture } from 'astro:assets';
 import board from '../../assets/img/capsulekit-board.jpg';
+import layers from '../../assets/img/capsulekit.jpg';
+import editor from '../../assets/img/capsulekit-editor.jpg';
 
 <Section label="01 — Problem" title="One picture, nine shapes" id="why">
 A Steam page needs images from a tiny search result to a banner 3,840 pixels wide. Cropping one picture nine times by hand is slow, and a title that looks great on a poster can be unreadable at 120 pixels.
@@ -55,9 +60,25 @@ CapsuleKit starts with all nine already laid out. You fix the ones you disagree 
 The tool looks for the part of the artwork that stands out from its surroundings in colour and edges, at three scales. Then it tries different title sizes and nine positions for each shape. A layout loses points for covering the subject, cutting it off, or putting the title on a busy background.
 
 If the guess is wrong, you drag one ring to the right place and all nine follow.
+
+<Fragment slot="figure">
+  <Picture src={layers} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="Limbival's four layers on the left, and the nine Steam images made from them on the right" />
+  <figcaption>Limbival's layers and what came out, before changing anything by hand.</figcaption>
+</Fragment>
 </Section>
 
-<Section label="03 — Preview" title="Beside real games" id="preview">
+<Section label="03 — Layers" title="Four files, one drawing" id="layers">
+For the trailer I dropped in the four layers our artist had drawn for Limbival, and the tool scattered them. It took the silhouettes for a title and stood the character wherever there was room.
+
+Layers of one drawing are usually saved with the same canvas size. So now a see-through layer with the background's canvas keeps the exact spot it was drawn in, in every image, and the search for the subject looks at the whole picture instead of the empty stage. You can still move any layer by itself.
+
+<Fragment slot="figure">
+  <Picture src={editor} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="One image open in CapsuleKit, with Limbival's title made smaller, moved and tilted" />
+  <figcaption>One image up close. Moving a layer here leaves the other shapes alone.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="04 — Preview" title="Beside real games" id="preview">
 The part I cared about most is seeing your art where players see it: in search, on the front page and in the library, next to other games. Steam's own ranking is private, so CapsuleKit picks neighbours by how closely their tags match yours. That's an approximation, and the tool says so.
 
 <Fragment slot="figure">
@@ -73,12 +94,14 @@ const similarity = dot / (Math.sqrt(sumSquares) * wantedLength);`} />
 </Fragment>
 </Section>
 
-<Section label="04 — Redesign" title="Throwing the first designs away" id="design">
+<Section label="05 — Redesign" title="Throwing the first designs away" id="design">
 The first versions worked, but they were crowded and hard to start with. I had several designs made side by side, picked parts from different ones and rebuilt it around a simpler start: two files in, every image out.
 
 Then I used it and noticed that new pictures sometimes didn't show up as layers. Any file that happened to have the exact size of a Steam image was treated as finished. Now everything you add is a layer unless you clearly mean otherwise.
+
+The simple version had also lost tools I used. I had the two versions compared line by line, and most of what was missing came back, sorted into groups instead of hidden in menus.
 </Section>
 
-<Section label="05 — Process" title="Working with AI" id="ai">
+<Section label="06 — Process" title="Working with AI" id="ai">
 AI coding agents wrote most of the code. I chose the features and the design, tested it with my own game's art and sent back what didn't work.
 </Section>
