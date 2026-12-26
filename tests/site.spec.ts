@@ -18,7 +18,7 @@ test('landing renders the name, pitch, tiles and the first project', async ({ pa
   await expect(page.locator('.who')).toContainText('spring 2027 internship');
   await expect(page.locator('#rail .tile')).toHaveCount(9);
   await expect(page.locator(panel)).toHaveText('Limbival');
-  await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('one controller');
+  await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('22 limbs');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
   await expect(page.locator('html')).not.toHaveAttribute('data-skin', /.+/);
 });

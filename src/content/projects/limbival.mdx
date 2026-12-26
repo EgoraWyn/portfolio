@@ -23,29 +23,30 @@ facts:
 work:
   section: games
   role: Sole programmer, team of six
-  notable: 22 limbs on one controller, combat feel, crash-safe saves, Steam leaderboards
+  notable: 22 limbs on one controller, leg powers, aim assist, designer tools, 265 tests
 tech:
-  - '22 limbs run on one controller: each limb is a list of attacks, not a class'
-  - 'A hit freezes and bends the enemy, and the drawn arm catches up afterwards'
-  - 'Saves survive a crash and two computers that disagree'
-  - 'Steam leaderboards, 15 languages, controller and DualSense support'
-  - 'Editor tools let the designer balance waves and limbs without code'
+  - '22 limbs run on one controller: attacks, charging and effects are data'
+  - 'Eleven leg powers: bounce off heads, glide, slide, dash, crash down'
+  - 'Movement rebuilt after Unity’s own controller kept shoving enemies around'
+  - 'Aim assist in four parts that never pulls the view up or down'
+  - 'Editor tool that rolls a wave 400 times before anyone plays it'
 panelCode: |-
-  public abstract class AttackActionData : ScriptableObject
-  {
-      public StatusEffectData[] statusEffects;
-      public HitImpactData hitImpact;
-
-      // Called by SequenceLimbController during the Hit phase.
-      public abstract void Execute(AttackActionContext ctx);
-  }
+  // Yaw only: walking up to an enemy below eye level
+  // would otherwise drag the view down.
+  Vector2 drift = new Vector2(
+      Mathf.DeltaAngle(before.x, now.x), 0f);
+  Vector2 follow = drift *
+      (tuning.trackingShare * strength * _targetFalloff);
 ---
 import { Picture } from 'astro:assets';
 import lim2 from '../../assets/img/lim2.jpg';
 import lim4 from '../../assets/img/lim4.jpg';
+import waves from '../../assets/img/lim-waves.png';
+import limbs from '../../assets/img/lim-limbs.png';
+import audio from '../../assets/img/lim-audio.png';
 
-<Section label="01 — Game" title="Fight with whatever limb you find" id="game">
-Limbival is an arena roguelite. You swap your own limbs for stranger ones: a chainsaw, a frog head, a bee stinger. Each one fights in its own way, and between waves you spend tickets on new ones.
+<Section label="01 — Game" title="Your body is the weapon rack" id="game">
+Limbival is an arena roguelite. You swap your own arms and legs for stranger ones: a chainsaw, a frog head, a bee stinger, an elephant's leg. Every limb fights or moves in its own way, and between waves you spend tickets on new ones.
 
 We're six people, and I'm the only programmer. The 3D art is by kothe24. The free demo has 11 limbs, and the full game in development has 22.
 
@@ -58,12 +59,12 @@ We're six people, and I'm the only programmer. The 3D art is by kothe24. The fre
 </Fragment>
 </Section>
 
-<Section label="02 — Limbs" title="22 limbs, one controller" id="limbs">
-A limb isn't a class. It's an ordered list of attacks stored as data, and one controller plays any of them. Eight kinds of attack, four ways to press the button and seven effects on hit, kill or miss combine freely, so a new limb is mostly new data and drawings.
+<Section label="02 — Arms" title="22 limbs, one controller" id="limbs">
+A limb isn't a class. It's an ordered list of attacks stored as data, and one controller plays any of them. There are eight kinds of attack, from a punch to a grapple to a stream of poison. There are four ways to press the button: click, charge, hold, or charge and release a burst. Seven effects can fire on a hit, a kill or a miss.
 
-Legs work the same way, with eleven powers behind one interface. Using a limb well unlocks its mastery: 80 tasks spread over 20 limbs.
+They combine freely, so a new limb is mostly new data and new drawings. The chainsaw and the frog's tongue run through the same code.
 
-<Fragment slot="figure">
+{/*ARMS*/}<Fragment slot="figure">
   <Code code={`switch (slot.inputMode)
 {
     case InputMode.Click:
@@ -81,60 +82,60 @@ Legs work the same way, with eleven powers behind one interface. Using a limb we
 </Fragment>
 </Section>
 
-<Section label="03 — Feel" title="Making a drawn arm hit hard" id="feel">
-The arms are hand-drawn, frame by frame. When a hit lands, the enemy freezes for 0.09 to 0.2 seconds depending on the damage, bends away from the point of impact and flashes, and the arm holds for a moment too.
+<Section label="03 — Legs" title="Eleven ways to move" id="legs">
+Legs change how you move once you've mastered them. You can bounce off enemies' heads, glide, slide, dash, jump twice or crash down on a crowd. Some leave a trail of spikes, webs or poison behind.
 
-Holding the arm caused a problem: the drawing fell behind the attack it belonged to. So when it moves again, it skips ahead by exactly the time it was held.
+A leg can break in the middle of its own power. So every power owns whatever it started, and cleans all of it up the moment the leg is gone.
+
+Fast movement also exposed a bug I couldn't tune away: walking into an enemy pushed it, and that one pushed the next. The cause was inside Unity's own character controller, which shoves other bodies no matter what a script says. I replaced it with one whose collisions we control, and rebuilt the movement on top.
+{/*LEGS*/}
+</Section>
+
+<Section label="04 — Enemies" title="The trick that slowed every enemy down" id="perf">
+Late waves send 50 to 80 enemies. One central loop runs them all, so I tried letting each one think only on some frames.
+
+Nothing crashed. But every enemy attacked two to three times too slowly, because its timer only counted the frames it was awake for. Try it: raise the number of groups, watch the rings fill more slowly, then switch the fix on. In the end the game didn't need the trick, and it's switched off today. [The full story is here.](/notes/staggered-enemy-ai/)
+</Section>
+
+<div class="wide-block"><StaggerSim /></div>
+
+<Section label="05 — Gamepad" title="Help that you don't notice" id="aim">
+Aiming with a stick is hard, so the game helps in four small ways: it slows the camera near a target, follows a moving one, bends shots slightly and turns you toward an enemy as you swing. Each can be switched off, and the mouse never gets any of it.
+
+Following a target had a side effect I found while playing: walking up to a short enemy slowly dragged your view to the floor. Now it only turns you left and right, and only while you're already moving or looking.
 
 <Fragment slot="figure">
-  <Trailer />
+  <Code code={`// Yaw only: walking up to an enemy below eye level
+// would otherwise drag the view down.
+Vector2 drift = new Vector2(
+    Mathf.DeltaAngle(before.x, now.x), 0f);
+Vector2 follow = drift *
+    (tuning.trackingShare * strength * _targetFalloff);
+turn += Vector2.ClampMagnitude(
+    follow, tuning.trackingMaxSpeed * deltaTime);`} />
+  <figcaption>AimAssist.cs, line breaks added.</figcaption>
 </Fragment>
 </Section>
 
-<Section label="04 — Bug" title="“Borderless” crashed the game" id="borderless">
-We released demo 0.7.0 in the evening. I tried the window modes on the public build, chose Borderless, and it crashed.
-
-Two harmless mistakes had met. The names Fullscreen and Borderless had been swapped in all 15 languages for two months, and nobody noticed because both worked. Then we upgraded Unity, and the new version crashes in exclusive fullscreen on Direct3D 12. Choosing "Borderless" now started exactly that mode. Every check before release had started in a window.
-
-The fix was live 68 minutes after the broken build. A test now compares each name with the setting it really stands for.
-
-<Fragment slot="figure">
-  <Code code={`foreach (DisplayWindowMode mode in Enum.GetValues(typeof(DisplayWindowMode)))
-{
-    english.TryGetValue(
-        $"settings.option.WindowMode.{(int)mode}", out string text);
-    if (text != mode.ToString())
-        problems.Add($"{mode} ({(int)mode}) is shown as '{text}'");
-}`} />
-  <figcaption>LocalizationTest.cs, line breaks added.</figcaption>
-</Fragment>
+<Section label="06 — Tools" title="Tools for the rest of the team" id="csv">
+Our designer balances the game and our audio designer places every sound, without waiting for me. These are the windows they work in. Items live in spreadsheets, and the editor checks those for mistakes too.
 </Section>
 
-<Section label="05 — Saves" title="Saves that survive a crash" id="steam">
-The game writes a save to a new file first and keeps the last good one, so a crash can't destroy your progress. Quit in the middle of a wave and you continue from that wave.
+<div class="toolshots">
+  <figure>
+    <a href={waves.src}><Picture src={waves} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="Wave Balance Table: wave 10 with its budget, rewards, enemy slots and how the reward is split" /></a>
+    <figcaption><b>Wave Balance Table.</b> The designer picks a budget and the enemies. The tool rolls that wave 400 times with the game's own code and shows what each enemy will pay and how many limbs a player can afford by then.</figcaption>
+  </figure>
+  <figure>
+    <a href={limbs.src}><Picture src={limbs} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="Limb Balance Table: all 22 limbs with damage per second at each mastery level, price and durability" /></a>
+    <figcaption><b>Limb Balance Table.</b> All 22 limbs side by side. The bars show estimated damage per second before and after each mastery level, so a limb that's too strong stands out at once.</figcaption>
+  </figure>
+  <figure>
+    <a href={audio.src}><Picture src={audio} formats={['avif', 'webp']} widths={[640, 1280, 1500]} sizes="(max-width: 900px) 92vw, 46vw" alt="Limb Audio window: a timeline of one attack with a sound slot for each step" /></a>
+    <figcaption><b>Limb Audio window.</b> Each attack is drawn as a timeline, from wind-up to recovery. The audio designer puts a sound on any step and sees which ones are still silent.</figcaption>
+  </figure>
+</div>
 
-With Steam Cloud, two computers can disagree. The save with more progress steps wins. If that can't decide, the later one wins, and the other is kept beside it so nothing disappears silently.
-
-The demo also has Steam leaderboards for each version, for friends and for your own runs.
-</Section>
-
-<Section label="06 — Enemies" title="One loop for every enemy" id="perf">
-Late waves send 50 to 80 enemies. They don't update themselves. One central loop runs them all, which keeps the cost in one place and makes it possible to let them think less often.
-
-I tried that, and it slowed every enemy down without a single error. The write-up explains why.
-
-<Callout href="/notes/staggered-enemy-ai/" kicker="Full write-up · interactive">How skipping frames made every enemy slower →</Callout>
-</Section>
-
-<Section label="07 — Tools" title="Tools for the rest of the team" id="csv">
-Our designer balances the game and our audio designer places every sound, without waiting for me:
-
-- **Wave Balance Table** previews every wave with the game's own rules, before anyone plays it.
-- **Limb Balance Table** puts all limbs side by side with estimated damage, durability and price.
-- **Limb Audio window** assigns sounds to each step of an attack.
-- **Spreadsheets** hold 67 items and the mastery tasks. The editor checks them for mistakes neither side can see alone.
-</Section>
-
-<Section label="08 — Process" title="Working with AI" id="ai">
-AI coding agents (Claude Code, Codex) wrote much of the code. I describe the behaviour first, review what comes back, and check it with tests and by playing. The crash above is why playing matters: the tests didn’t catch it.
+<Section label="07 — Process" title="Working with AI" id="ai">
+AI coding agents (Claude Code, Codex) wrote much of the code. I describe the behaviour first, review what comes back and play it. 265 automated tests run inside the real game, and all of them passed in the last full run. They still don't replace playing: the shoving enemies and the sinking camera were both things you only notice by playing.
 </Section>
