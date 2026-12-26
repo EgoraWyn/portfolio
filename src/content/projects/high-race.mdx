@@ -9,7 +9,7 @@ wide: ../../assets/img/race.jpg
 wideAlt: An astronaut in red firing at a line of hand-drawn red beasts in an alien forest
 panel: shot
 tag: In development — co-op horde shooter
-link: { label: 'The NVIDIA bug', url: '/projects/high-race/#gpu' }
+link: { label: 'How the crowd works', url: '/projects/high-race/#horde' }
 order: 2
 featured: true
 kicker: Third-person horde shooter
@@ -84,28 +84,7 @@ if (excess > 0f)
 </Fragment>
 </Section>
 
-<Section label="03 — Bug" title="A bug only one graphics card showed" id="gpu">
-On the NVIDIA card, about one frame in 24 drew enemies as blue silhouettes. The list of enemies was being rewritten while the card was still reading it, so depth and colour used different lists. Copying the data instead fixed it: 0 bad frames out of 960.
-
-That fix brought a new problem. Every kill now froze the picture for 100 to 340 ms, again only on NVIDIA, because the driver waited for a buffer that was still in use. Now four buffers take turns, and long frames are no more common at kills than anywhere else.
-
-We had missed both because everything had been measured on the integrated graphics. Since then, both cards get measured.
-
-<Fragment slot="figure">
-  <Code code={`// The picture that is being made, two that may wait
-// in line for the card, the one it draws.
-public const int Turns = 4;
-
-private GraphicsBuffer Next()
-{
-    turn = (turn + 1) % Turns;
-    return buffers[turn];
-}`} />
-  <figcaption>CardList.cs: lists that take turns.</figcaption>
-</Fragment>
-</Section>
-
-<Section label="04 — Online" title="The same crowd on four computers" id="online">
+<Section label="03 — Online" title="The same crowd on four computers" id="online">
 The host decides and every computer simulates. Important events are sent reliably, and small position corrections of about 6 bytes per enemy follow twice a second. That measured 6.9 KB/s per player with 500 enemies alive.
 
 Friends join with a six-character code. Epic Online Services finds the host and carries the packets. Players can join late, revive each other, or come back within an hour and keep their gear.
@@ -113,7 +92,7 @@ Friends join with a six-character code. Epic Online Services finds the host and 
 I've tested this with several copies on one PC, including a 21-wave run over the internet connection with the money and kills equal after every wave. A test between separate homes is still to come.
 </Section>
 
-<Section label="05 — Balance" title="A bot that plays the game" id="bot">
+<Section label="04 — Balance" title="A bot that plays the game" id="bot">
 Balancing twenty waves by hand is slow, so a bot plays whole runs without graphics, several at once, with fixed random seeds. Changing one number and running it again shows what that number does. It found that 6 of 152 bot players survived the first wave without enough parts for a better weapon, so now everyone who survives it can afford one.
 
 A bot can't say whether something is fun. That still comes from playing it: hold to fire, free stamina between waves, coins that fly home and a longer explosion warning all came from play.
@@ -124,6 +103,6 @@ A bot can't say whether something is fun. That still comes from playing it: hold
 </Fragment>
 </Section>
 
-<Section label="06 — Process" title="Working with AI" id="ai">
+<Section label="05 — Process" title="Working with AI" id="ai">
 AI coding agents wrote most of the code I'm responsible for. I set the goals and rules, played the builds, sent back what felt wrong and decided what stayed.
 </Section>

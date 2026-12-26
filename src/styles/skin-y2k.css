@@ -173,7 +173,6 @@
 .wide-block .sim{margin:0 0 48px}
 .toolshots{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:0 0 56px}
 .toolshots figure:first-child{grid-column:1 / -1}
-.toolshots.even figure:first-child{grid-column:auto}
 .toolshots img{display:block;width:100%;height:auto;border:1px solid #000;border-radius:4px}
 .toolshots figcaption{margin-top:10px;max-width:760px;font-size:15px;line-height:1.55;color:var(--soft)}
 .toolshots b{color:var(--ink)}

@@ -14,7 +14,13 @@ order: 6
 featured: true
 kicker: First-person shooter, working title
 summary: A shooter set in an Istanbul metro station, built for a course on AI in games. Enemies see, hear and remember, plan their own actions and work as a squad.
-bandMedia: image
+bandMedia: slides
+slides:
+  - ../../assets/img/metro.jpg
+  - ../../assets/img/metro-fight.jpg
+  - ../../assets/img/metro-train.jpg
+  - ../../assets/img/metro-bench.jpg
+  - ../../assets/img/metro-walk.jpg
 facts:
   - { label: Role, value: 'Programmer, for a course on AI in games' }
   - { label: Stack, value: 'Unity 6 · C# · URP · NavMesh' }
@@ -39,36 +45,13 @@ panelCode: |-
   float ng = node.G + action.GetCost(ctx);
 ---
 import { Picture } from 'astro:assets';
-import walk from '../../assets/img/metro-walk.jpg';
-import fight from '../../assets/img/metro-fight.jpg';
 import squad from '../../assets/img/metro-squad.jpg';
-import train from '../../assets/img/metro-train.jpg';
-import bench from '../../assets/img/metro-bench.jpg';
 
 <Section label="01 — Game" title="A station full of people with plans" id="game">
-After an earthquake, the only people left in Istanbul live in the metro. The goal is to fight your way through a station and buy a ticket out. The station follows the size and layout of a real one. The way out isn't finished yet: the train and its doors work, but you can't escape on it.
+After an earthquake, the only people left in Istanbul live in the metro. The goal is to fight your way through a station and buy a ticket out. The station follows the size and layout of a real one. The way out isn't finished yet: the train and its doors work, but you can't escape on it. For now it's a greybox: shapes and light first, finished art later.
 
 The ticket seller is [Nuri](/projects/nuri/), who has a page of his own because he runs on a language model. His booth is still in a separate test scene. The enemies don't use a language model.
 </Section>
-
-<div class="toolshots even">
-  <figure>
-    <Picture src={bench} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="An enemy firing from behind a bench beside an open train" />
-    <figcaption>Firing from behind a bench. Seen from a free camera.</figcaption>
-  </figure>
-  <figure>
-    <Picture src={fight} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="Aiming at three enemies near the escalators" />
-    <figcaption>The same squad through the player’s eyes.</figcaption>
-  </figure>
-  <figure>
-    <Picture src={train} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="A train pulling into the platform" />
-    <figcaption>A train arriving at the platform.</figcaption>
-  </figure>
-  <figure>
-    <Picture src={walk} formats={['avif', 'webp']} widths={[640, 1280, 1920]} sizes="(max-width: 900px) 92vw, 46vw" alt="Walking through the greybox station with a pistol" />
-    <figcaption>The station is a greybox: shapes and light first, finished art later.</figcaption>
-  </figure>
-</div>
 
 <Section label="02 — Planner" title="Planning backwards" id="goap">
 An enemy picks a goal, such as "kill the player" or "survive". The planner then works backwards: what has to be true for that, which action makes it true, and what does that action need first? It's an A* search, and cheap actions win, so shooting from cover beats standing in the open without anyone writing that rule.

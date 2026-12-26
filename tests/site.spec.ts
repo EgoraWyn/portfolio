@@ -187,3 +187,15 @@ test('before/after slider moves with the keyboard', async ({ page }) => {
   await page.keyboard.press('End');
   expect(await cmp.evaluate((el) => el.style.getPropertyValue('--x'))).toBe('100%');
 });
+
+test('Metro FPS stills change by themselves, on the page and on the landing', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  for (const url of ['/projects/metro-fps/', '/']) {
+    await page.goto(url);
+    if (url === '/') await page.locator('#rail .tile').nth(5).hover();
+    const pics = page.locator('.slides img');
+    await expect(pics.first()).toHaveClass(/\bon\b/);
+    await expect(pics.nth(1)).toHaveClass(/\bon\b/, { timeout: 9000 });
+    await expect(page.locator('.slides img.on')).toHaveCount(1);
+  }
+});

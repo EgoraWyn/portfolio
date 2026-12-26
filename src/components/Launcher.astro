@@ -7,6 +7,7 @@
 import { Picture, getImage } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Trailer from './Trailer.astro';
+import Slides from './Slides.astro';
 import Code from './Code.astro';
 import ProjectInfo from './ProjectInfo.astro';
 import seaDay from '../assets/lab/sea-day.jpg';
@@ -69,6 +70,8 @@ const bgVars =
                 <div class="media">
                   {p.data.bandMedia === 'video' ? (
                     <Trailer scene label="" name={p.data.video} poster={p.data.video ? p.data.wide : undefined} />
+                  ) : p.data.bandMedia === 'slides' ? (
+                    <Slides scene images={p.data.slides} sizes="(max-width: 960px) 94vw, 62vw" />
                   ) : p.data.code ? (
                     <Code code={p.data.code} style={`background:${p.data.dark}`} />
                   ) : p.data.wide ? (
