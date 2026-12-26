@@ -16,7 +16,7 @@ test('landing renders the name, pitch, tiles and the first project', async ({ pa
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Egora');
   await expect(page.locator('.who')).toContainText('spring 2027 internship');
-  await expect(page.locator('#rail .tile')).toHaveCount(10);
+  await expect(page.locator('#rail .tile')).toHaveCount(9);
   await expect(page.locator(panel)).toHaveText('Limbival');
   await expect(page.locator('.intro .pinfo:visible .tech')).toContainText('22 limbs');
   await expect(page.locator('#tag')).toHaveText('Currently — Limbival');
@@ -35,7 +35,7 @@ test('hovering another tile swaps the viewer and the project panel', async ({ pa
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
   const before = await page.locator('#y2').evaluate((el) => getComputedStyle(el).getPropertyValue('--pc'));
-  await page.locator('#rail .tile').nth(7).hover();
+  await page.locator('#rail .tile').nth(6).hover();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
   await expect(page.locator('.intro .pinfo:visible a.btn').nth(1)).toHaveAttribute('href', 'https://github.com/EgoraWyn/depotpipe');
   await expect(page.locator('#cover')).toHaveAttribute('href', '/projects/depotpipe/');
@@ -174,9 +174,9 @@ test('head has SEO and social tags', async ({ page }) => {
 test('tiles are keyboard reachable and show a focus ring', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto('/');
-  await page.locator('#rail .tile').nth(7).focus();
+  await page.locator('#rail .tile').nth(6).focus();
   await expect(page.locator(panel)).toHaveText('DepotPipe');
-  const outline = await page.locator('#rail .tile').nth(7).evaluate((el) => getComputedStyle(el).outlineStyle);
+  const outline = await page.locator('#rail .tile').nth(6).evaluate((el) => getComputedStyle(el).outlineStyle);
   expect(outline).not.toBe('none');
 });
 
@@ -188,14 +188,11 @@ test('before/after slider moves with the keyboard', async ({ page }) => {
   expect(await cmp.evaluate((el) => el.style.getPropertyValue('--x'))).toBe('100%');
 });
 
-test('Metro FPS stills change by themselves, on the page and on the landing', async ({ page }) => {
+test('Metro FPS stills change by themselves', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  for (const url of ['/projects/metro-fps/', '/']) {
-    await page.goto(url);
-    if (url === '/') await page.locator('#rail .tile').nth(5).hover();
-    const pics = page.locator('.slides img');
-    await expect(pics.first()).toHaveClass(/\bon\b/);
-    await expect(pics.nth(1)).toHaveClass(/\bon\b/, { timeout: 9000 });
-    await expect(page.locator('.slides img.on')).toHaveCount(1);
-  }
+  await page.goto('/projects/metro-fps/');
+  const pics = page.locator('.slides img');
+  await expect(pics.first()).toHaveClass(/\bon\b/);
+  await expect(pics.nth(1)).toHaveClass(/\bon\b/, { timeout: 9000 });
+  await expect(page.locator('.slides img.on')).toHaveCount(1);
 });
