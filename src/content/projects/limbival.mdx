@@ -25,21 +25,16 @@ work:
   role: Sole programmer, team of six
   notable: Data-driven combat, enemy AI, crash-safe saves, DualSense triggers, designer tools, 265 tests
 tech:
-  - 'One loop runs every enemy’s AI: 60 of them take 0.13 ms a frame'
-  - 'Enemies aim at where you will be, not where you are'
-  - '22 limbs and eight kinds of attack are data, played by one controller'
-  - 'Drawn arms freeze on a hit, then skip frames to catch up with the attack'
-  - 'Crash-safe saves: temp file, atomic swap, backup, Steam Cloud conflicts'
-  - 'DualSense triggers driven by raw controller reports, packed bit by bit'
+  - '22 limbs and eight attack types, all data, on one controller'
+  - 'AI for 60 enemies: 0.13 ms a frame'
+  - 'Balance tool rolls a wave 400 times'
+  - 'Steam leaderboards and cloud saves'
+  - '15 languages, tested automatically'
+  - 'Found why enemies attacked 2-3 times too slowly: timers missed skipped frames'
 panelCode: |-
-  // DualSense: ten zones along the pull,
-  // 3 bits of strength each.
-  for (int i = Mathf.Clamp(position, 0, 9);
-       i < 10; i++)
-  {
-      active |= (ushort)(1 << i);
-      forces |= (uint)value << (3 * i);
-  }
+  // Real time since its last tick,
+  // not the frame delta: timers ran slow.
+  enemy.Update(enemy.ConsumeTickElapsed(now));
 ---
 import { Picture } from 'astro:assets';
 import fight from '../../assets/img/lim-fight.jpg';
@@ -160,6 +155,12 @@ Our designer balances the game and our audio designer places every sound, withou
   </figure>
 </div>
 
-<Section label="08 — Process" title="Working with AI" id="ai">
+<Section label="08 — Steam" title="Steam and 15 languages" id="steam">
+Steam holds the leaderboards, the achievements and a copy of every save. If two computers have different saves, the newer one wins and the other is kept beside it, so nothing disappears silently. An update that changes the balance gets its own leaderboard, so its scores don't compete with older ones. An all-versions board keeps everybody.
+
+The text runs on Unity Localization in 15 languages. AI drafted 13 of them, and native speakers haven't checked those yet. Tests look for mistakes in the tables. One exists because "Fullscreen" and "Borderless" were swapped in every language.
+</Section>
+
+<Section label="09 — Process" title="Working with AI" id="ai">
 AI coding agents (Claude Code, Codex) wrote much of the code. I describe the behaviour first, review what comes back and play it. 265 automated tests run inside the real game, and all of them passed in the last full run. They still don't replace playing: the shoving enemies and the sinking camera were both things you only notice by playing.
 </Section>

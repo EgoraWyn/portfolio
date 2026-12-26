@@ -61,6 +61,8 @@
 @container (max-height:540px){.y2 .psum{display:none}}
 @container (max-height:500px){.y2 .tech li:nth-child(n+5){display:none}}
 @container (max-height:440px){.y2 .tech li:nth-child(n+4){display:none}}
+/* Limbival (first panel) has short lines, so it keeps five. */
+@container (max-height:500px){.y2 .pinfo[data-info="0"] .tech li:nth-child(-n+5){display:block}}
 .y2 .pinfo h2{font:700 clamp(26px,2.2vw,40px)/1 var(--sans);letter-spacing:-.04em}
 .y2 .pinfo .prole{margin-top:-4px;font-size:14px;line-height:1.35}
 .y2 .chips{display:flex;flex-wrap:wrap;gap:5px;list-style:none;padding:0;margin:0}
