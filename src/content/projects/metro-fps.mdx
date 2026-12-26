@@ -1,0 +1,105 @@
+---
+title: Metro FPS
+sub: Enemy squads · Unity
+role: Programmer
+color: '#2f6a8f'
+dark: '#1c4460'
+img: ../../assets/img/tile-metro.jpg
+wide: ../../assets/img/metro.jpg
+wideAlt: Three enemies beside a metro train, one firing over a bench
+panel: shot
+tag: In development — enemy AI
+link: { label: 'Meet Nuri, the shopkeeper', url: '/projects/nuri/' }
+order: 3.5
+featured: true
+kicker: First-person shooter, working title
+summary: A shooter set in an Istanbul metro station, built for a course on AI in games. Enemies see, hear and remember, plan their own actions and work as a squad.
+bandMedia: video
+video: metro-fps
+facts:
+  - { label: Role, value: 'Programmer, for a course on AI in games' }
+  - { label: Stack, value: 'Unity 6 · C# · URP · NavMesh' }
+  - { label: Dates, value: 'Dec 2026 – present' }
+  - { label: Status, value: 'Prototype in the Unity Editor, no public build yet' }
+work:
+  section: games
+  role: Programmer, course project
+  notable: Own GOAP planner, squads with sight, hearing and memory, scripted fight tests
+tech:
+  - 'Own GOAP planner: a backwards A* search from the goal to the first action'
+  - 'Enemies see, hear and remember, and can be wrong about where you are'
+  - 'A squad shares what it knows and takes turns to move and reload'
+  - 'Scripted fights measure every change to the AI'
+  - 'Changes of mind per enemy went from 35 to about 4 a minute'
+panelCode: |-
+  if (!Helps(node.Missing, action, (WorldKey)k)) continue;
+  if (Contradicts(node.Missing, action)) continue;
+  if (!action.CheckProceduralPrecondition(ctx)) continue;
+
+  var next = Regress(node.Missing, action, current);
+  float ng = node.G + action.GetCost(ctx);
+---
+import { Picture } from 'astro:assets';
+import walk from '../../assets/img/metro-walk.jpg';
+import fight from '../../assets/img/metro-fight.jpg';
+import squad from '../../assets/img/metro-squad.jpg';
+
+<Section label="01 — Game" title="A station full of people with plans" id="game">
+After an earthquake, the only people left in Istanbul live in the metro. The goal is to fight your way through a station and buy a ticket out. The station follows the size and layout of a real one. The way out isn't finished yet: the train and its doors work, but you can't escape on it.
+
+The ticket seller is [Nuri](/projects/nuri/), who has a page of his own because he runs on a language model. His booth is still in a separate test scene. The enemies don't use a language model.
+
+<Fragment slot="figure">
+  <div class="grid2">
+    <Picture src={walk} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Walking through the greybox station with a pistol" />
+    <Picture src={fight} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 45vw, 22vw" alt="Aiming at three enemies near the escalators" />
+  </div>
+  <figcaption>The station is a greybox: shapes and light first, finished art later.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="02 — Planner" title="Planning backwards" id="goap">
+An enemy picks a goal, such as "kill the player" or "survive". The planner then works backwards: what has to be true for that, which action makes it true, and what does that action need first? It's an A* search, and cheap actions win, so shooting from cover beats standing in the open without anyone writing that rule.
+
+I chose to have our own planner instead of a ready-made library, because it's the part the course is about and I want to be able to explain it.
+
+<Fragment slot="figure">
+  <Code code={`foreach (var action in byEffect[k])
+{
+    // Effect must really give the needed value,
+    // and not break any other needed symbol.
+    if (!Helps(node.Missing, action, (WorldKey)k)) continue;
+    if (Contradicts(node.Missing, action)) continue;
+    if (!action.CheckProceduralPrecondition(ctx)) continue;
+
+    var next = Regress(node.Missing, action, current);
+    float ng = node.G + action.GetCost(ctx);
+    if (bestG.TryGetValue(next, out var old) && old <= ng) continue;`} />
+  <figcaption>GoapPlanner.cs, shortened: one step of the search.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="03 — Senses" title="Enemies that can be wrong" id="senses">
+Seeing you takes time, and less time when you're close. Sounds travel along the paths of the station, not through walls, and give only a rough position. Memories fade. So enemies search where they think you are, not where you really are.
+
+Nearby enemies form a squad. News spreads with a short delay, one moves while another covers, and they don't all reload at once. Subtitles say what they decided.
+</Section>
+
+<Section label="04 — Problem" title="They couldn't make up their minds" id="story">
+When I played the first version, the enemies looked indecisive. They ran to cover, turned around, came back out and forgot why.
+
+To find out what was happening, a scripted fight records every decision an enemy makes. In one scene each enemy changed its goal 35 times a minute. "Take cover" was finished the moment it arrived, so the next goal sent it straight out again.
+
+Fighting became a lasting state instead of a goal that ended every few seconds, and a distant noise could no longer override what an enemy had seen with its own eyes. The same scene now has about 4 changes a minute.
+
+<Fragment slot="figure">
+  <Picture src={squad} formats={['avif', 'webp']} widths={[480, 960]} sizes="(max-width: 700px) 90vw, 30vw" alt="Three enemies spreading out along the platform" />
+  <figcaption>A squad moving to cover, seen from a free camera.</figcaption>
+</Fragment>
+</Section>
+
+<Section label="05 — Process" title="What I did, and what I built on" id="ai">
+AI coding agents wrote the code. I decided what the enemies should be like, played every round and rejected the ones that felt wrong.
+
+The first-person controller and weapons come from KINEMATION's FPS Animation Framework demo. The enemy design follows ideas published about F.E.A.R. and the SAIN mod, without using their code.
+</Section>
