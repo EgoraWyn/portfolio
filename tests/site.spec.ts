@@ -218,3 +218,13 @@ test('tool pictures open on the page and close again', async ({ page }) => {
     await expect(page).toHaveURL(/\/projects\/limbival\/$/);
   }
 });
+
+test('CV links carry the version of their file and open', async ({ page, request }) => {
+  await page.goto('/about/');
+  const links = await page.locator('a[href*="/cv/"]').evaluateAll((els) => els.map((el) => el.getAttribute('href')!));
+  expect(links.length).toBeGreaterThan(1);
+  for (const href of links) {
+    expect(href).toMatch(/^\/cv\/Ege-Mert-CV-(EN|TR)\.pdf\?v=[0-9a-f]{8}$/);
+    expect((await request.get(href)).status()).toBe(200);
+  }
+});
